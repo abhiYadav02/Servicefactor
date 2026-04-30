@@ -27,6 +27,10 @@
     "add-utility-buttons-test2": "cross-env ENV=stage node scripts/run-and-report.js ./tests/regression/add-item/add-item-utility-buttons2.spec.ts",
     "div7": "------------------------------Quote Tests------------------------------",
     "quote-test": "cross-env ENV=stage node scripts/run-and-report.js ./tests/regression/quote/quote.spec.ts",
+    "div8": "------------------------------Tag Based Execution------------------------------",
+    "run-regression-tag": "cross-env ENV=stage node scripts/run-and-report.js --grep @regression",
+    "run-smoke-tag": "cross-env ENV=stage node scripts/run-and-report.js --grep @smoke",
+    "run-web-tag": "cross-env ENV=stage node scripts/run-and-report.js --grep @web",
     "div": "------------------------------Reports------------------------------",
     "show-report": "node scripts/show-report.js",
     "report": "allure generate ./allure-results --clean -o ./allure-report && node scripts/addLogo.js && allure open ./allure-report"

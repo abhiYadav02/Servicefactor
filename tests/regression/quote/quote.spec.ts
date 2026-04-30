@@ -9,7 +9,7 @@ let testData: Record<string, any>[];
 let customerData: CustomerData;
 let quoteNumber: string;
 
-test.describe("Quote Page Regression Tests", () => {
+test.describe("Quote Page Regression Tests", { tag: ['@regression', '@web'] }, () => {
 
     test("Verify New Quote Creation with Lead Source in Single Tab with Line Items and Save Functionality",
         async ({ loginPage, homePage, commonPage, customerDetailsPage, quotePageAction, addCustomerPage, dispatchBoardPage }) => {

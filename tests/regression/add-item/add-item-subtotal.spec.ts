@@ -4,7 +4,7 @@ import { addItemData, ItemData } from "../../../src/test-data/customer.data";
 
 let itemData: ItemData;
 
-test.describe("Add Subtotal Item Regression Tests", () => {
+test.describe("Add Subtotal Item Regression Tests", { tag: ['@regression', '@web'] }, () => {
     test('Add New Subtotal Items and Click Save button', async ({ loginPage, homePage, itemsListPageAction, inventoryPageAction, subtotalPageAction }) => {
 
         itemData = addItemData();

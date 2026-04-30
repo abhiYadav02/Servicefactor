@@ -6,14 +6,14 @@
  */
 const { spawnSync } = require('child_process');
 
-const specPath = process.argv[2];
-if (!specPath) {
-  console.error('Usage: node scripts/run-and-report.js <spec-path>');
+const extraArgs = process.argv.slice(2);
+if (!extraArgs.length) {
+  console.error('Usage: node scripts/run-and-report.js <spec-path> [--grep <tag>]');
   process.exit(1);
 }
 
 const testResult = spawnSync(
-  'npx', ['playwright', 'test', specPath],
+  'npx', ['playwright', 'test', ...extraArgs],
   { stdio: 'inherit', shell: true, env: process.env }
 );
 

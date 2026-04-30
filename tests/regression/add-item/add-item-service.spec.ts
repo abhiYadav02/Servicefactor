@@ -6,7 +6,7 @@ import { RandomImageUtil } from "../../../src/utils/RandomImageUtil";
 let itemData: ItemData;
 let image: string;
 
-test.describe("Add Service Item Regression Tests", () => {
+test.describe("Add Service Item Regression Tests", { tag: ['@regression', '@web'] }, () => {
     test('Add New Service Items and Click Save button', async ({ loginPage, homePage, itemsListPageAction, inventoryPageAction, servicePageAction }) => {
 
         itemData = addItemData();

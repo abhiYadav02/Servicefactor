@@ -138,8 +138,11 @@ export class ItemsListPageAction {
      * Clears all applied filters on the items list page by clicking the filter button and then clicking the "Clear All" link to remove all filters.
      */
     public async clearFilters(): Promise<void> {
-        await this.actions.click(this.locators.itemsFilterButton);
-        await this.actions.waitForTimeout(timeouts.small);
+        const isPanelOpen = await this.actions.isVisible(this.locators.applyFilterButton);
+        if (!isPanelOpen) {
+            await this.actions.click(this.locators.itemsFilterButton);
+        }
+        await this.actions.waitForElementVisible(this.locators.clearAllFiltersLink);
         await this.actions.click(this.locators.clearAllFiltersLink);
     }
 

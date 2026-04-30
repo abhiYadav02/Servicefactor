@@ -9,7 +9,7 @@ let testData: Record<string, any>[];
 let customerData: CustomerData;
 let problemCodeDetails: any;
 
-test.describe("Invoice Page Regression Tests", () => {
+test.describe("Invoice Page Regression Tests", { tag: ['@regression', '@web'] }, () => {
     test('Invoice Creation Without Work Order with Calculation, Status, and Print Validation', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, invoicePageAction }) => {
 
         customerData = createCustomerData();

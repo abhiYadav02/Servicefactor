@@ -66,6 +66,7 @@ export default defineConfig({
         open: false,
       },
     ],
+    ['./src/config/custom-reporter.ts'],
   ],
 
   /* Configure projects for major browsers */

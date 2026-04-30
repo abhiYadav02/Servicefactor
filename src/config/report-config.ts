@@ -2,6 +2,26 @@ import * as fs from 'fs';
 import * as path from 'path';
 import 'dotenv/config';
 
+// ================== Allure Cleanup ================== //
+
+/**
+ * Deletes allure-results and allure-report so each run starts clean
+ * and old results never bleed into new reports.
+ */
+export function cleanAllureDirectories(): void {
+  const dirs = [
+    path.join(process.cwd(), 'allure-results'),
+    path.join(process.cwd(), 'allure-report'),
+  ];
+
+  for (const dir of dirs) {
+    if (fs.existsSync(dir)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+      console.log(`[Allure] Deleted: ${dir}`);
+    }
+  }
+}
+
 // ================== Allure Environment ================== //
 
 /**
@@ -52,6 +72,7 @@ export function writeEnvironmentInfoToHtml(): void {
 
   const latestReportFolder = fs
     .readdirSync(reportsRoot)
+    .filter(f => f.startsWith('playwright-report-'))
     .map(f => path.join(reportsRoot, f))
     .filter(f => fs.statSync(f).isDirectory())
     .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
@@ -111,11 +132,11 @@ export function writeEnvironmentInfoToHtml(): void {
       &#128663; TMS Service Factor &mdash; Automation Execution Report
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">
-      ${badge('ENV',       process.env.ENV      ?? 'N/A', '#4f46e5')}
-      ${badge('BROWSER',   process.env.BROWSERS ?? 'N/A', '#0891b2')}
-      ${badge('HEADLESS',  process.env.HEADLESS ?? 'N/A', '#059669')}
-      ${badge('OS',        process.platform,               '#7c3aed')}
-      ${badge('NODE',      process.version,                '#b45309')}
+      ${badge('ENV', process.env.ENV ?? 'N/A', '#4f46e5')}
+      ${badge('BROWSER', process.env.BROWSERS ?? 'N/A', '#0891b2')}
+      ${badge('HEADLESS', process.env.HEADLESS ?? 'N/A', '#059669')}
+      ${badge('OS', process.platform, '#7c3aed')}
+      ${badge('NODE', process.version, '#b45309')}
     </div>
     <div style="font-size:12px;color:#475569;border-top:1px solid #c7d2fe;padding-top:8px;display:flex;flex-wrap:wrap;gap:4px 20px;">
       <span><b style="color:#4f46e5;">Base URL:</b> ${process.env.BASE_URL ?? 'N/A'}</span>

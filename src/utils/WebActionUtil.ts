@@ -141,9 +141,16 @@ export class WebActionUtil {
         try {
             await step(`Wait for element to be visible: ${locator}`, async () => {
                 logger.info(`Waiting for element to be visible: ${locator}`);
-                await locator.waitFor({ state: 'attached', timeout: timeouts.largest });
-                await locator.waitFor({ state: 'visible', timeout: timeouts.largest });
-                await locator.scrollIntoViewIfNeeded();
+                await locator.waitFor({ state: 'attached', timeout: timeouts.large });
+                await locator.waitFor({ state: 'visible', timeout: timeouts.large });
+                try {
+                    await locator.scrollIntoViewIfNeeded();
+                } catch {
+                    // DOM may have re-rendered (e.g. Angular change detection); re-wait and retry
+                    await locator.waitFor({ state: 'attached', timeout: timeouts.large });
+                    await locator.waitFor({ state: 'visible', timeout: timeouts.large });
+                    await locator.scrollIntoViewIfNeeded();
+                }
                 logger.info(`Element is now visible: ${locator}`);
             });
         } catch (error) {
@@ -165,8 +172,8 @@ export class WebActionUtil {
         try {
             await step(`Wait for element to be visible: ${locator}`, async () => {
                 logger.info(`Waiting for element to be visible: ${locator}`);
-                await locator.waitFor({ state: 'visible', timeout: timeouts.largest });
-                await expect(locator).toBeVisible({ timeout: timeouts.largest });
+                await locator.waitFor({ state: 'visible', timeout: timeouts.large });
+                await expect(locator).toBeVisible({ timeout: timeouts.large });
                 await locator.scrollIntoViewIfNeeded();
                 await locator.evaluate((el) => {
                     return new Promise<void>((resolve) => {
@@ -215,7 +222,7 @@ export class WebActionUtil {
         try {
             await step(`Wait for element to be hidden: ${locator}`, async () => {
                 logger.info(`Waiting for element to be hidden: ${locator}`);
-                await locator.waitFor({ state: 'hidden', timeout: timeouts.huge });
+                await locator.waitFor({ state: 'hidden', timeout: timeouts.large });
                 logger.info(`Element is now hidden: ${locator}`);
             });
         } catch (error) {
@@ -246,7 +253,7 @@ export class WebActionUtil {
         try {
             await step(`Waiting for page to load completely`, async () => {
                 logger.info(`Waiting for page to load completely`);
-                await this.page.waitForLoadState('domcontentloaded', { timeout: timeouts.huge });
+                await this.page.waitForLoadState('domcontentloaded', { timeout: timeouts.large });
                 logger.info(`Page has loaded completely`);
             });
         } catch (error) {
@@ -264,7 +271,7 @@ export class WebActionUtil {
         try {
             await step(`Waiting for navigation to complete`, async () => {
                 logger.info(`Waiting for navigation to complete`);
-                await this.page.waitForURL(() => true, { timeout: timeouts.huge, waitUntil: 'load' });
+                await this.page.waitForURL(() => true, { timeout: timeouts.largest, waitUntil: 'load' });
                 logger.info(`Navigation has completed`);
             });
         } catch (error) {
@@ -302,7 +309,7 @@ export class WebActionUtil {
         try {
             await step(`Waiting for locator`, async () => {
                 logger.info(`Waiting for locator`);
-                await locator.waitFor({ state: 'visible', timeout: timeouts.largest });
+                await locator.waitFor({ state: 'visible', timeout: timeouts.large });
                 logger.info(`Locator is now visible`);
             });
         } catch (error) {
@@ -325,7 +332,7 @@ export class WebActionUtil {
                 logger.info(`Attempting normal click on: ${locator}`);
                 await this.waitForElementVisible(locator);
                 await locator.scrollIntoViewIfNeeded();
-                await locator.click({ timeout: timeouts.medium });
+                await locator.click({ timeout: timeouts.large });
                 logger.info(`Normal click successful: ${locator}`);
             } catch (error) {
                 logger.warn(`Normal click failed. Attempting JS click on: ${locator}`);
@@ -349,7 +356,7 @@ export class WebActionUtil {
             await step(`Double-clicking element: ${locator}`, async () => {
                 logger.info(`Attempting to double-click element: ${locator}`);
                 await this.waitForElementVisible(locator);
-                await locator.dblclick();
+                await locator.dblclick({ timeout: timeouts.large });
                 logger.info(`Successfully double-clicked element: ${locator}`);
             });
         } catch (error) {
@@ -370,7 +377,7 @@ export class WebActionUtil {
                 logger.info(`Hovering over and clicking element: ${locator}`);
                 await this.waitForElementVisible(locator);
                 await locator.hover();
-                await locator.click({ timeout: timeouts.medium });
+                await locator.click({ timeout: timeouts.large });
                 logger.info(`Successfully hovered and clicked element: ${locator}`);
             });
         } catch (error) {
@@ -915,7 +922,7 @@ export class WebActionUtil {
                 logger.info(`Getting input value from element: ${locator}`);
                 await this.waitForElementVisible(locator);
                 if (waitForValue) {
-                    await expect(locator).not.toHaveValue('', { timeout: timeouts.largest });
+                    await expect(locator).not.toHaveValue('', { timeout: timeouts.large });
                 }
                 const value = await locator.inputValue();
                 logger.info(`Successfully got input value from element: ${locator}`);
@@ -940,10 +947,11 @@ export class WebActionUtil {
         try {
             return await step(`Getting input value from element`, async () => {
                 logger.info(`Getting input value from element`);
-                await locator.waitFor({ state: 'visible' });
+                await locator.waitFor({ state: 'visible', timeout: timeouts.large });
                 await locator.page().waitForFunction(
                     (el) => !!el && (el as HTMLInputElement | HTMLTextAreaElement).value !== '',
-                    await locator.elementHandle()
+                    await locator.elementHandle(),
+                    { timeout: timeouts.large }
                 );
                 let value = await locator.inputValue();
                 if (!value) {
@@ -1022,7 +1030,7 @@ export class WebActionUtil {
         try {
             await step(`Asserting element is visible: ${locator}`, async () => {
                 logger.info(`Asserting element is visible: ${locator}`);
-                await expect(locator).toBeVisible({ timeout: timeouts.largest });
+                await expect(locator).toBeVisible({ timeout: timeouts.large });
                 logger.info(`Assertion passed: Element is visible: ${locator}`);
             });
         } catch (error) {
@@ -1041,7 +1049,7 @@ export class WebActionUtil {
         try {
             await step(`Asserting element is not visible: ${locator}`, async () => {
                 logger.info(`Asserting element is not visible: ${locator}`);
-                await expect(locator).not.toBeVisible({ timeout: timeouts.largest });
+                await expect(locator).not.toBeVisible({ timeout: timeouts.large });
                 logger.info(`Assertion passed: Element is not visible: ${locator}`);
             });
         } catch (error) {
@@ -1060,7 +1068,7 @@ export class WebActionUtil {
         try {
             await step(`Asserting element is hidden: ${locator}`, async () => {
                 logger.info(`Asserting element is hidden: ${locator}`);
-                await expect(locator).toBeHidden({ timeout: timeouts.largest });
+                await expect(locator).toBeHidden({ timeout: timeouts.large });
                 logger.info(`Assertion passed: Element is hidden: ${locator}`);
             });
         } catch (error) {

@@ -4,7 +4,7 @@ import { addItemData, ItemData } from "../../../src/test-data/customer.data";
 
 let itemData: ItemData;
 
-test.describe("Add Item Utility Buttons Regression Tests", () => {
+test.describe("Add Item Utility Buttons Regression Tests", { tag: ['@regression', '@web'] }, () => {
     test('Verify Utility Buttons on Item List Page', async ({ loginPage, homePage, customerListPage, itemsListPageAction, commonPage }) => {
         await loginPage.navigateToLoginPage();
         await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
