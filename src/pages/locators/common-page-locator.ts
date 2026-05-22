@@ -38,6 +38,10 @@ export class CommonPageLocator {
     public readonly toastDetailLocator: Locator;
     public readonly dropdownOptionLocator: Locator;
     public readonly confirmationMessageLocator: Locator;
+    public readonly viewDetailsIcon: Locator;
+    public readonly listItemLocator: (text: string) => Locator;
+    public readonly labelContainsLocator: (text: string) => Locator;
+    public readonly tableActionLink: Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -77,5 +81,9 @@ export class CommonPageLocator {
         this.toastDetailLocator = locatorUtils.getLocator(page, '//div[contains(@class,"p-toast-detail")]');
         this.dropdownOptionLocator = locatorUtils.getLocator(page, '//ul[@role="listbox"]/li[@role="option"]');
         this.confirmationMessageLocator = locatorUtils.getLocator(page, '//span[contains(@class,"p-confirm-dialog-message")]');
+        this.viewDetailsIcon = locatorUtils.getLocator(page, '//span[normalize-space()="Active"]/following::span[@class="icon icon-eye"]');
+        this.listItemLocator = (text: string) => locatorUtils.getLocator(page, `//li[@aria-label="${text}"]`);
+        this.labelContainsLocator = (text: string) => locatorUtils.getLocator(page, `//label[contains(text(),"${text}")]`);
+        this.tableActionLink = locatorUtils.getLocator(page, '//a[@class="table-action-link row-link"]');
     }
 }

@@ -186,5 +186,14 @@ export class CommonPageAction {
     await this.actions.waitForElementReady(this.locators.toastDetailLocator);
     await this.actions.expectTextEquals(this.locators.toastDetailLocator, expectedText);
   }
+
+  /**
+   * Clicks the view details icon for a specific item in a list. This is commonly used in pages that display lists of items (e.g., agreements, work orders) where each item has a view details icon to navigate to its details page.
+   * @param index The index of the item in the list for which to click the view details icon (0-based index).
+   */
+  public async clickViewDetailsIcon(index: number): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.viewDetailsIcon.nth(index));
+    await this.actions.click(this.locators.viewDetailsIcon.nth(index));
+  }
 }
 

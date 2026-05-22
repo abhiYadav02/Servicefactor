@@ -34,3 +34,41 @@ export async  function getCurrentDayOfMonth(): Promise<string> {
     const day = String(currentDate.getDate());
     return day;
 }
+
+/**
+ * Utility function to get the current month.
+ * @returns Current month as a string.
+ */
+export async function getCurrentMonth(): Promise<string> {
+    const currentDate = new Date();
+    const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+    return month;
+}
+
+/**
+ * Utility function to get the current year.
+ * @returns Current year as a string.
+ */
+export async function getCurrentYear(): Promise<string> {
+    const currentDate = new Date();
+    return String(currentDate.getFullYear());
+}
+
+export async function getFutureYear(years: number): Promise<string> {
+    const currentDate = new Date();
+    currentDate.setFullYear(currentDate.getFullYear() + years);
+    return String(currentDate.getFullYear());
+}
+
+/**
+ * Utility function to get the name of the current month.
+ * @returns Name of the current month as a string.
+ */
+export async function getNameOfCurrentMonth(): Promise<string> {
+    const currentDate = new Date();
+    const monthNames = [
+        "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+        "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
+    ];
+    return monthNames[currentDate.getMonth()];
+}

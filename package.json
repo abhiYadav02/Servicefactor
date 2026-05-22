@@ -27,6 +27,8 @@
     "add-utility-buttons-test2": "cross-env ENV=stage node scripts/run-and-report.js ./tests/regression/add-item/add-item-utility-buttons2.spec.ts",
     "div7": "------------------------------Quote Tests------------------------------",
     "quote-test": "cross-env ENV=stage node scripts/run-and-report.js ./tests/regression/quote/quote.spec.ts",
+    "div9": "------------------------------Service Agreement Tests------------------------------",
+    "service-agreement-test": "cross-env ENV=stage node scripts/run-and-report.js ./tests/regression/service-agreement/service-agreement.spec.ts",
     "div8": "------------------------------Tag Based Execution------------------------------",
     "run-regression-tag": "cross-env ENV=stage node scripts/run-and-report.js --grep @regression",
     "run-smoke-tag": "cross-env ENV=stage node scripts/run-and-report.js --grep @smoke",

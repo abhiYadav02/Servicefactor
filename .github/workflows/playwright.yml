@@ -40,7 +40,7 @@ jobs:
           sleep 2
 
       - name: Run Tests
-        run: npm run regression-suite
+        run: npm run service-agreement-test
 
       - name: Upload Report
         uses: actions/upload-artifact@v4
