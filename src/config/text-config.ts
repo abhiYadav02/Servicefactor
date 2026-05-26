@@ -5,6 +5,7 @@ export const TEXT_CONFIG = {
         item_added_to_quote_text: 'Item added to quote.',
         overwrite_existing_quote_text: 'Do you wish to overwrite the current tabs ?',
         quote_copied_successfully_text: 'Quote copied successfully',
-        data_has_been_saved_successfully_text: 'Data has been saved successfully!'
+        data_has_been_saved_successfully_text: 'Data has been saved successfully!',
+        contract_invoices_already_created_text: 'Contract invoices have already been automatically created for today’s date.  Please manually create the contract invoice for today if applicable.'
     },
 };

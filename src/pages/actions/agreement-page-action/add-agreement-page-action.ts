@@ -5,6 +5,7 @@ import { CommonPageAction } from "../common-page-action";
 import { CommonPageLocator } from "../../locators/common-page-locator";
 import { getCurrentDayOfMonth } from "../../../utils/DateUtil";
 import { timeouts } from "../../../config/timeouts-config";
+import { TEXT_CONFIG } from "../../../config/text-config";
 
 export class AddAgreementPageAction {
     private action: WebActionUtil;
@@ -160,6 +161,32 @@ export class AddAgreementPageAction {
         await this.action.expectElementEnabled(this.locators.yearMonthLocator(year, month));
     }
 
+    public async getConfirmationMessage(): Promise<string> {
+        await this.action.waitForElementReady(this.commonPageLocator.confirmationMessageLocator.nth(0).filter({ visible: true }));
+        return await this.action.getText(this.commonPageLocator.confirmationMessageLocator.nth(0).filter({ visible: true }));
+    }
+
+    /**
+     * Verifies that if the user tries to select an inspection month that has already been selected for another inspection, a confirmation message is displayed asking the user if they want to overwrite the existing quote. This is relevant for agreements with a Bill on Inspection billing schedule where users can select inspection months and may encounter a situation where they select a month that has already been selected for another inspection.
+     * @param year The year of the inspection month to be selected.
+     * @param month The month of the inspection month to be selected.
+     * @param day The day of the month for the inspection, which is used to determine if the month can be selected based on the current day of the month.
+     */
+    public async verifyCurrentInspectionMonthForBillFromOffice(year: string, month: string): Promise<void> {
+        await this.action.click(this.locators.yearMonthLocator(year, month));
+        const expectedMessage = TEXT_CONFIG.en.contract_invoices_already_created_text;
+        const actualMessage = await this.getConfirmationMessage();
+        await this.action.expectToBe(actualMessage.trim(), expectedMessage);
+    }
+
+    /**
+     * Clicks the close button on the confirmation message that appears when trying to select an inspection month that has already been selected for another inspection. This is used to close the confirmation message after verifying its content.
+     */
+    public async clickConfirmationMessageCloseButton(): Promise<void> {
+        await this.action.waitForElementReady(this.locators.confirmationMessageCloseLocator.nth(0));
+        await this.action.mouseHoverAndClick(this.locators.confirmationMessageCloseLocator.nth(0));
+    }
+
     /**
      * Selects a random available inspection month from either the current year or future year section.
      * In the current year section, months before the current month are disabled and are excluded.
@@ -286,6 +313,9 @@ export class AddAgreementPageAction {
      */
     public async clickWkoScheduleButton(): Promise<void> {
         await this.action.click(this.locators.wkoScheduleButton.first());
+        if(await this.commonPageLocator.confirmationYesButton.isVisible({ timeout: 3000 }).catch(() => false)) {
+            await this.commonPageLocator.confirmationYesButton.click();
+        }
         await this.action.waitForPageLoad();
     }
 
@@ -310,5 +340,65 @@ export class AddAgreementPageAction {
     public async verifyAssignedStatus(): Promise<void> {
         await this.action.waitForElementVisible(this.locators.assignedStatus);
         await this.action.expectTextEquals(this.locators.assignedStatus, 'Assigned');
+    }
+
+    /**
+     * Verifies that the "Set/View Timetable" title is displayed on the page, indicating that the user can set or view the timetable for the agreement. 
+     * This is relevant for agreements with a Bill on Inspection billing schedule where users need to set a timetable for inspections and should see this title on the page.
+     */
+    public async verifySetTimetableTitleDisplayed(): Promise<void> {
+        await this.action.waitForElementReady(this.locators.viewTimetableTitle);
+        await this.action.expectElementVisible(this.locators.viewTimetableTitle);
+    }
+
+    /**
+     * Clicks on the "Set/View Timetable" title to open the timetable dialog or section where the user can set or view the timetable for the agreement. 
+     * This is relevant for agreements with a Bill on Inspection billing schedule where users need to set a timetable for inspections and should be able to click on this title to access the timetable settings.
+     */
+    public async clickSetViewTimetable(): Promise<void> {
+        await this.action.waitForElementReady(this.locators.viewTimetableTitle);
+        await this.action.click(this.locators.viewTimetableTitle);
+    }
+
+    /**
+     * Verifies that the confirmation message is displayed on the page after performing an action that triggers a confirmation message. 
+     * This is used to confirm that the expected confirmation message is displayed after actions such as selecting an inspection month that has already been selected for another inspection, which should trigger a confirmation message asking the user if they want to overwrite the existing quote.
+     */
+    public async verifyConfirmedInspection(): Promise<void> {
+        await this.action.waitForElementReady(this.locators.confirmationMessageLocator);
+        await this.action.expectElementVisible(this.locators.confirmationMessageLocator);
+    }
+
+    /**
+     * Retrieves the price for an item from the page.
+     * @returns The price of the item as displayed on the page.
+     */
+    public async getPriceForItemAddedToInspection(): Promise<string> {
+        await this.action.waitForElementReady(this.locators.itemPriceInput);
+        const price = await this.action.getInputValue(this.locators.itemPriceInput);
+        return price;
+    }
+
+    /**
+     * Adds the specified item to the inspection list for a bill-from-office agreement.
+     * @param itemName The name of the item to be added to the inspection list.
+     */
+    public async addItemToInspectionForBillFromOffice(itemName: string): Promise<void> {
+        await this.action.click(this.locators.addItemLink.first());
+        await this.action.waitForPageLoad();
+        await this.action.waitForElementVisible(this.commonPageLocator.spanNormalizeTextLocator('Item Search'));
+        await this.action.typeText(this.commonPageLocator.inputPlaceholderLocator('Search All Items'), itemName);
+        await this.action.click(this.commonPageLocator.tableActionLink.first());
+    }
+
+    /**
+     * Verifies that the total price for the item added to the inspection is calculated correctly and displayed on the page. It retrieves the total amount displayed on the page, calculates the expected total based on the number of inspections and the price of the item, and compares the actual total with the expected total to ensure they match.
+     * @param numberOfInspections The number of inspections for which the item was added, used to calculate the expected total price.
+     * @param itemPrice The price of the item that was added to the inspection, used to calculate the expected total price.
+     */
+    public async verifyPriceOfItemAddedToInspection(numberOfInspections: string, itemPrice: string): Promise<void> {
+        const totalAmount = await this.action.getText(this.locators.totalAmount);
+        const expectedTotal = (Number(numberOfInspections) * Number(itemPrice)).toFixed(2);
+        await this.action.expectToBe(totalAmount.replace('$', '').trim(), expectedTotal);
     }
 }
