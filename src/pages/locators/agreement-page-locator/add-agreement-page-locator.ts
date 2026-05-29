@@ -13,7 +13,8 @@ export class AddAgreementPageLocator {
     public readonly chooseDateInput: Locator;
     public readonly yearMonthLocator: (year: string, month: string) => Locator;
     public readonly woProblemCode: Locator;
-    public readonly woAddItemLink: Locator;
+    public readonly woAddItemLinkForBillFromOffice: Locator;
+    public readonly woAddItemLinkForBillOnInspection: Locator;
     public readonly dialogSaveButton: Locator;
     public readonly confirmationStatusInput: Locator;
     public readonly agreementName: Locator;
@@ -29,6 +30,14 @@ export class AddAgreementPageLocator {
     public readonly addItemLink: Locator;
     public readonly totalAmount: Locator;
     public readonly itemPriceInput: Locator;
+    public readonly confirmationIcon: Locator;
+    public readonly arrowDownIcon: Locator;
+    public readonly invoiceDate: Locator;
+    public readonly downloadButton: Locator;
+    public readonly continueConfirmationButton: Locator;
+    public readonly invoiceNumber: Locator;
+    public readonly plusButtonLocator: Locator;
+    public readonly invoiceNumberOnWoAgreementPage: Locator;
 
     /**
      * Initializes locators for the Add Agreement page.
@@ -43,7 +52,8 @@ export class AddAgreementPageLocator {
         this.chooseDateInput = locatorUtils.getLocator(page, '//span[contains(text(),"Choose")]/following::input[@type="number"]');
         this.yearMonthLocator = (year: string, month: string) => locatorUtils.getLocator(page, `//span[text()='${year}']/parent::*/parent::*/child::div[normalize-space()='${month}']`);
         this.woProblemCode=page.getByRole('columnheader', { name: 'Problem Code' });
-        this.woAddItemLink=locatorUtils.getLocator(page, `//td[@class='ng-untouched ng-pristine ng-valid']//a[@title='Add Item'][normalize-space()='Add Item']`);
+        this.woAddItemLinkForBillFromOffice=locatorUtils.getLocator(page, `//td[@class='ng-untouched ng-pristine ng-valid']//a[@title='Add Item'][normalize-space()='Add Item']`);
+        this.woAddItemLinkForBillOnInspection=locatorUtils.getLocator(page, `//td[@class='ng-untouched ng-pristine ng-valid ng-star-inserted']//a[@title='Add Item'][normalize-space()='Add Item']`);
         this.dialogSaveButton=locatorUtils.getLocator(page, '//button[contains(text(),"Save")]');
         this.confirmationStatusInput=locatorUtils.getLocator(page, '//input[@formcontrolname="confirmation_status"]');
         this.agreementName=locatorUtils.getLocator(page, '//span[@class="agr-name"]');
@@ -59,5 +69,13 @@ export class AddAgreementPageLocator {
         this.addItemLink = locatorUtils.getLocator(page, '//a[@title="Add Item"]');
         this.totalAmount = locatorUtils.getLocator(page, '//span[contains(@class, "total-amount")]');
         this.itemPriceInput = locatorUtils.getLocator(page, '//span[text()="Customize Item"]/following::label[contains(text(),"Price")]/parent::*//input');
+        this.confirmationIcon = locatorUtils.getLocator(page, '//th[text()="Confirmation"]/following::span[contains(@class,"icon-checkmark")]');
+        this.arrowDownIcon = locatorUtils.getLocator(page, '//span[@class="icon icon-arrow-down"]');
+        this.invoiceDate = locatorUtils.getLocator(page, '//h3[@class="inv-date txt-bold"]');
+        this.downloadButton = locatorUtils.getLocator(page, '//span[@class="download ng-star-inserted"]');
+        this.continueConfirmationButton = locatorUtils.getLocator(page, '//span[text()="Continue Confirmation"]/following::span[text()="Yes"]');
+        this.invoiceNumber = locatorUtils.getLocator(page, '//h3[@class="inv-date txt-bold"]/span');
+        this.plusButtonLocator = locatorUtils.getLocator(page, '//span[@class="icon icon-plus"]');
+        this.invoiceNumberOnWoAgreementPage = locatorUtils.getLocator(page, '//a[contains(@href,"cusinvoice/invoice")]');
     }
 }

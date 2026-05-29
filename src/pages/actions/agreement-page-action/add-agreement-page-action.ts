@@ -1,4 +1,7 @@
 import { Page } from "@playwright/test";
+import os from 'os';
+import path from 'path';
+import fs from 'fs';
 import { AddAgreementPageLocator } from "../../locators/agreement-page-locator/add-agreement-page-locator";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { CommonPageAction } from "../common-page-action";
@@ -224,16 +227,20 @@ export class AddAgreementPageAction {
         const now = new Date();
         const currentYear = String(now.getFullYear());
         const futureYear = String(now.getFullYear() + 1);
-
         const pickRandom = (pool: string[], count: number): string[] =>
             [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+        const currentDay = now.getDate();
+        const daysInMonth = (year: number, monthIndex: number) => new Date(year, monthIndex + 1, 0).getDate();
 
         // 12-month rolling window: current year = current month onwards, future year = months before current month
-        const availableCurrentYearMonths = MONTHS.slice(now.getMonth());
-        const availableFutureYearMonths = MONTHS.slice(0, now.getMonth());
+        // Current year: exclude months where today's day exceeds the month's last day (e.g. Jun is disabled on day 31)
+        // Future year: use strict < so months at their exact day boundary (e.g. Feb on day 28, Apr on day 30) are also excluded
+        const availableCurrentYearMonths = MONTHS.slice(now.getMonth())
+            .filter((_, i) => currentDay <= daysInMonth(Number(currentYear), now.getMonth() + i));
+        const availableFutureYearMonths = MONTHS.slice(0, now.getMonth())
+            .filter((_, i) => currentDay < daysInMonth(Number(futureYear), i));
         const currentYearPicks = pickRandom(availableCurrentYearMonths, 2);
         const futureYearPicks = pickRandom(availableFutureYearMonths, 2);
-
         const selections: { year: string; month: string }[] = [
             ...currentYearPicks.map(month => ({ year: currentYear, month })),
             ...futureYearPicks.map(month => ({ year: futureYear, month })),
@@ -257,9 +264,26 @@ export class AddAgreementPageAction {
      * @param itemName The name of the item to be added to the work order.
      * @param inspectionCount The index of the inspection for which to add the item (0-based index).
      */
-    public async addItemToWorkOrder(itemName: string, inspectionCount: number): Promise<void> {
+    public async addItemToWorkOrderForBillOnInspection(itemName: string, inspectionCount: number): Promise<void> {
         for (let i = 0; i < inspectionCount; i++) {
-            await this.action.click(this.locators.woAddItemLink.nth(i));
+            await this.action.click(this.locators.woAddItemLinkForBillOnInspection.nth(i));
+            await this.action.waitForPageLoad();
+            await this.action.waitForElementVisible(this.commonPageLocator.spanNormalizeTextLocator('Item Search'));
+            await this.action.typeText(this.commonPageLocator.inputPlaceholderLocator('Search All Items'), itemName);
+            await this.action.click(this.commonPageLocator.tableActionLink.first());
+            await this.commonPageAction.clickSpanByText('Save');
+            await this.action.waitForPageLoad();
+        }
+    }
+
+    /**
+     * Adds an item to the work order by clicking on the "Add Item" link for a specified inspection and entering the item name in the item search field. This is relevant for agreements with a Bill on Inspection billing schedule where users can convert confirmed inspections into work orders and need to add items to those work orders.
+     * @param itemName The name of the item to be added to the work order.
+     * @param inspectionCount The index of the inspection for which to add the item (0-based index).
+     */
+    public async addItemToWorkOrderForBillFromOffice(itemName: string, inspectionCount: number): Promise<void> {
+        for (let i = 0; i < inspectionCount; i++) {
+            await this.action.click(this.locators.woAddItemLinkForBillFromOffice.nth(i));
             await this.action.waitForPageLoad();
             await this.action.waitForElementVisible(this.commonPageLocator.spanNormalizeTextLocator('Item Search'));
             await this.action.typeText(this.commonPageLocator.inputPlaceholderLocator('Search All Items'), itemName);
@@ -313,7 +337,7 @@ export class AddAgreementPageAction {
      */
     public async clickWkoScheduleButton(): Promise<void> {
         await this.action.click(this.locators.wkoScheduleButton.first());
-        if(await this.commonPageLocator.confirmationYesButton.isVisible({ timeout: 3000 }).catch(() => false)) {
+        if (await this.commonPageLocator.confirmationYesButton.isVisible({ timeout: timeouts.medium }).catch(() => false)) {
             await this.commonPageLocator.confirmationYesButton.click();
         }
         await this.action.waitForPageLoad();
@@ -400,5 +424,122 @@ export class AddAgreementPageAction {
         const totalAmount = await this.action.getText(this.locators.totalAmount);
         const expectedTotal = (Number(numberOfInspections) * Number(itemPrice)).toFixed(2);
         await this.action.expectToBe(totalAmount.replace('$', '').trim(), expectedTotal);
+    }
+
+    /**
+     * Verifies that the confirmation icon is not displayed on the page, indicating that an action has not been confirmed successfully. 
+     * This is used to confirm that actions such as confirming inspections or scheduling work orders have not been completed successfully and are not indicated by the presence of a confirmation icon on the page.
+     */
+    public async verifyConfirmationIconNotDisplayed(): Promise<void> {
+        await this.action.expectElementNotVisible(this.locators.confirmationIcon);
+    }
+
+    /**
+     * Clicks on the "View Agreement" button to navigate to the agreement details page. 
+     * This is used to view the details of the agreement after it has been created or to verify that the correct agreement details are displayed when clicking on this button.
+     */
+    public async clickOnViewAgreementButton(): Promise<void> {
+        await this.action.waitForElementReady(this.commonPageLocator.buttonContainsTextLocator('View Agreement'));
+        await this.action.click(this.commonPageLocator.buttonContainsTextLocator('View Agreement'));
+    }
+
+    /**
+     * Verifies that the invoice date displayed on the page is correct based on the current date. 
+     * It calculates the expected invoice date as tomorrow's date, retrieves the actual invoice date displayed on the page, and compares the two to ensure they match. 
+     * This is relevant for agreements with a Bill from Office billing schedule where the invoice date should be set to tomorrow's date by default.
+     */
+    public async verifyInvoiceDateDisplayed(selectedMonths: { year: string; month: string }[]): Promise<void> {
+        const MONTH_INDEX: Record<string, number> = {
+            JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5,
+            JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11
+        };
+        const inspectionDay = new Date().getDate() + 1;
+        const dates = selectedMonths.map(({ year, month }) =>
+            new Date(Number(year), MONTH_INDEX[month], inspectionDay)
+        );
+        dates.sort((a, b) => a.getTime() - b.getTime());
+        const earliest = dates[0];
+        const mm = String(earliest.getMonth() + 1).padStart(2, '0');
+        const dd = String(earliest.getDate()).padStart(2, '0');
+        const yyyy = earliest.getFullYear();
+        const expectedInvoiceDate = `${mm}/${dd}/${yyyy}`;
+        await this.action.waitForElementReady(this.locators.invoiceDate.first());
+        const actualInvoiceDate = await this.action.getText(this.locators.invoiceDate.first());
+        await this.action.expectToBe(actualInvoiceDate.trim(), expectedInvoiceDate);
+    }
+
+    /**
+     * Verifies that the confirmation message displayed on the page matches the expected confirmation message when trying to create an invoice for an agreement.
+     */
+    public async verifyContinueConfirmation(): Promise<void> {
+        const actualMessage = await this.getConfirmationMessage();
+        const expectedMessage = TEXT_CONFIG.en.continue_confirmation_message_text;
+        await this.action.expectToBe(actualMessage.trim(), expectedMessage);
+    }
+
+    /**
+     * Creates an invoice for the agreement by clicking on the plus button to add a new invoice, verifying the confirmation message that appears, clicking the continue button on the confirmation message, and waiting for the page to load after creating the invoice. 
+     * This is used to create an invoice for agreements with a Bill from Office billing schedule and to verify that the correct confirmation message is displayed during the process.
+     */
+    public async createInvoiceForAgreement(): Promise<void> {
+        await this.action.waitForElementReady(this.locators.plusButtonLocator.first());
+        await this.action.click(this.locators.plusButtonLocator.first());
+        await this.verifyContinueConfirmation();
+        await this.action.waitForElementReady(this.locators.continueConfirmationButton);
+        await this.action.click(this.locators.continueConfirmationButton);
+        await this.action.waitForPageLoad();
+    }
+
+    /**
+     * Retrieves the invoice number of the created invoice from the page after creating an invoice for the agreement. 
+     * It waits for the invoice number element to be ready, retrieves the text of the invoice number, trims any whitespace, and returns the invoice number as a string. This is used to get the invoice number for verification or further actions after creating an invoice for agreements with a Bill from Office billing schedule.
+     */
+    public async getCreatedInvoiceNumber(): Promise<string> {
+        await this.action.waitForElementReady(this.locators.invoiceNumber.first());
+        const invoiceNumber = await this.action.getText(this.locators.invoiceNumber.first());
+        return invoiceNumber.trim();
+    }
+
+    /**
+     * Clicks the download button on the page.
+     */
+    public async clickDownloadButton(): Promise<void> {
+        await this.action.waitForElementReady(this.locators.downloadButton.first());
+        await this.action.click(this.locators.downloadButton.first());
+    }
+
+    /**
+     * Verifies that the invoice has been downloaded successfully.
+     * @param invoiceNumber - The invoice number for which to verify the download.
+     */
+    public async verifyInvoiceDownloaded(invoiceNumber: string): Promise<void> {
+        const page = this.action.page;
+        const [download] = await Promise.all([
+            page.waitForEvent('download'),
+            this.action.click(this.locators.downloadButton.first())
+        ]);
+        const invoiceCode = invoiceNumber.replace(/^\(?\s*INV\s*-\s*/i, '').replace(/\)$/, '').trim();
+        const expectedFilePrefix = `Print_Invoice_${invoiceCode}`;
+        const actualFileName = download.suggestedFilename();
+        await this.action.expectToMatch(actualFileName, new RegExp(`^${expectedFilePrefix}`));
+        const timestamp = new Date().toISOString().replace('T', '_').replace(/:/g, '-').split('.')[0];
+        const downloadPath = path.join(os.homedir(), 'Downloads', `${timestamp}-${actualFileName}`);
+        await download.saveAs(downloadPath);
+        const failure = await download.failure();
+        if (failure) throw new Error(`Download failed: ${failure}`);
+        await this.action.expectToBeTruthy(fs.existsSync(downloadPath));
+    }
+
+    /**
+     * Verifies that the invoice number displayed on the work order agreement page matches the expected invoice number. 
+     * It waits for the invoice number element to be ready, retrieves the actual invoice number from the page, processes the expected invoice number to remove any "INV-" prefix and parentheses, and compares the actual invoice number with the expected invoice number to ensure they match. 
+     * This is used to verify that the correct invoice number is displayed on the work order agreement page after creating an invoice for agreements with a Bill from Office billing schedule.
+     * @param expectedInvoiceNumber The expected invoice number to be displayed on the work order agreement page for verification.
+     */
+    public async verifyInvoiceNumberOnWoAgreementPage(expectedInvoiceNumber: string): Promise<void> {
+        await this.action.waitForElementReady(this.locators.invoiceNumberOnWoAgreementPage.first());
+        const actualInvoiceNumber = await this.action.getText(this.locators.invoiceNumberOnWoAgreementPage.first());
+        const expectedCode = expectedInvoiceNumber.replace(/^\(?\s*INV\s*-\s*/i, '').replace(/\)$/, '').trim();
+        await this.action.expectToBe(actualInvoiceNumber.trim(), expectedCode);
     }
 }
