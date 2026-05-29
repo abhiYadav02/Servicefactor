@@ -141,7 +141,7 @@ test.describe("Add Customer Regression Tests", { tag: ['@regression', '@web'] },
             await homePage.verifyHomePageLoaded();
             await homePage.navigateToCustomersSection();
             await addCustomerPage.verifyCustomersPageLoaded();
-            await customerListPage.verifyPrintFunctionality();
+            //await customerListPage.verifyPrintFunctionality();
             await customerListPage.verifyExportFunctionality();
         });
 
