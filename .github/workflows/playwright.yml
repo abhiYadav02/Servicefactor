@@ -10,6 +10,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    permissions:
+      actions: write
+      contents: read
+
     env:
       HEADLESS: "true"
       USER: ${{ secrets.USER }}
