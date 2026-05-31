@@ -14,7 +14,6 @@ jobs:
       HEADLESS: "true"
       USER: ${{ secrets.USER }}
       PASSWORD: ${{ secrets.PASSWORD }}
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - name: Checkout Code
@@ -34,9 +33,19 @@ jobs:
       - name: Run Tests
         run: npm run add-new-customer-test
 
+      - name: Delete Old Report Artifacts
+        if: always()
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts \
+            --paginate \
+            --jq '.artifacts[] | select(.name == "playwright-report") | .id' \
+          | xargs -I{} gh api repos/${{ github.repository }}/actions/artifacts/{} -X DELETE || true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Upload Report
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: playwright-report
           path: |
