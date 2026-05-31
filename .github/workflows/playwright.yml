@@ -11,7 +11,6 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      DISPLAY: :99
       HEADLESS: "true"
       USER: ${{ secrets.USER }}
       PASSWORD: ${{ secrets.PASSWORD }}
@@ -31,14 +30,6 @@ jobs:
 
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
-
-      - name: Install Xvfb
-        run: sudo apt-get install -y xvfb
-
-      - name: Start Xvfb
-        run: |
-          Xvfb :99 -screen 0 1920x1080x24 &
-          sleep 2
 
       - name: Run Tests
         run: npm run add-new-customer-test
