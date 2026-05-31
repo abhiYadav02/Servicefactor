@@ -8,6 +8,7 @@ import { CustomerJsonStore } from "../../../src/test-data/CustomerJsonStore";
 let testData: Record<string, any>[];
 let customerData: CustomerData;
 let value: any;
+
 test.describe("Add Customer Regression Tests", { tag: ['@regression', '@web'] }, () => {
     test('Add Customer Flow - Create Customer with Validation, Auto-Population, and Verification in Listing & Details Page', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, customerListPage, masterSettingsPage, commonPage }) => {
 
@@ -141,7 +142,7 @@ test.describe("Add Customer Regression Tests", { tag: ['@regression', '@web'] },
             await homePage.verifyHomePageLoaded();
             await homePage.navigateToCustomersSection();
             await addCustomerPage.verifyCustomersPageLoaded();
-            //await customerListPage.verifyPrintFunctionality();
+            await customerListPage.verifyPrintFunctionality();
             await customerListPage.verifyExportFunctionality();
         });
 
@@ -214,5 +215,4 @@ test.describe("Add Customer Regression Tests", { tag: ['@regression', '@web'] },
             await addCustomerPage.clickSaveButton();
         });
     });
-
 });

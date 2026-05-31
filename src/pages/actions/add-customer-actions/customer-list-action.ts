@@ -106,14 +106,12 @@ export class CustomerListPageAction {
      */
     public async verifyPrintFunctionality(): Promise<void> {
         const page = this.actions.page;
+        await this.actions.click(this.locators.printButton1);
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementReady(this.locators.printButton2);
         const [newPage] = await Promise.all([
             page.waitForEvent('popup'),
-            this.actions.click(this.locators.printButton1),
-            this.actions.waitForPageLoad(),
-            this.actions.waitForElementVisible(this.locators.printButton2),
-            this.actions.waitForPageLoad(),
             this.actions.click(this.locators.printButton2),
-            this.verifyToWaitReportIframeLoad()
         ]);
         await newPage.waitForLoadState();
         await newPage.close();
