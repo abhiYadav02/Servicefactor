@@ -3,16 +3,19 @@ import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { CustomerDetailsPageLocators } from "../../locators/customer-page-locator/customer-details-page-locator";
 import { CommonPageAction } from "../common-page-action";
 import { timeouts } from "../../../config/timeouts-config";
+import { CommonPageLocator } from "../../locators/common-page-locator";
 
 export class CustomerDetailsPageAction {
     private actions: WebActionUtil;
     private locators: CustomerDetailsPageLocators;
     private commonPageAction: CommonPageAction;
+    private commonPageLocators: CommonPageLocator;
 
     constructor(page: Page) {
         this.actions = WebActionUtil.getInstance();
         this.locators = new CustomerDetailsPageLocators(page);
         this.commonPageAction = new CommonPageAction(page);
+        this.commonPageLocators = new CommonPageLocator(page);
     }
 
     /**
@@ -118,5 +121,104 @@ export class CustomerDetailsPageAction {
      */
     public async clickCreatedInvoice(): Promise<void> {
         await this.actions.click(this.locators.fActionLink);
+    }
+
+    /**
+     * Clicks the "Payment Settings" button in the customer details page to navigate to the payment settings page for the customer. 
+     * This allows users to manage payment methods and related settings for the customer.
+     */
+    public async clickPaymentSettingsButton(): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.paymentSettingsButton);
+        await this.actions.click(this.locators.paymentSettingsButton);
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Clicks the "Add Payment Method" button on the payment settings page to initiate the process of adding a new payment method for the customer.
+     */
+    public async clickAddPaymentMethodButton(): Promise<void> {
+        await this.clickPaymentSettingsButton();
+        await this.actions.waitForElementReady(this.commonPageLocators.buttonContainsTextLocator('Add Payment Method'));
+        await this.actions.click(this.commonPageLocators.buttonContainsTextLocator('Add Payment Method'));
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Switches the context to the payment element iframe on the payment settings page to allow interaction with the elements within the iframe, such as filling in payment details for adding a new payment method for the customer.
+     */
+    public async switchToPaymentElementIframe(): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.paymentElementIframe);
+        await this.actions.switchToFrame(this.locators.paymentElementIframe);
+    }
+
+    /**
+     * Verifies that the "Card" button is displayed on the payment settings page after clicking the "Add Payment Method" button, indicating that the user can proceed to add a card as a payment method for the customer.
+     */
+    public async verifyCardButtonDisplayed(): Promise<void> {
+        await this.actions.waitForElementVisible(this.commonPageLocators.spanNormalizeTextLocator('Add Payment Method'));
+        await this.actions.waitForTimeout(timeouts.medium);
+        await this.actions.waitForElementReady(this.locators.cardButton);
+        await this.actions.click(this.locators.cardButton);
+    }
+
+    /**
+     * Fills in the card details form with the provided information and saves the new payment method for the customer. This includes entering the cardholder name, card number, expiration date, CVC, and postal code, and then clicking the "Save Card" button to save the new payment method.
+     * @param cardholderNameLabel The label for the cardholder name input field.
+     * @param cardholderNameValue The value to enter for the cardholder name.
+     * @param cardNumberLabel The label for the card number input field.
+     * @param cardNumberValue The value to enter for the card number.
+     * @param expirationDateLabel The label for the expiration date input field.
+     * @param expirationDateValue The value to enter for the expiration date.
+     * @param cVCLabel The label for the CVC input field.
+     * @param cVCValue The value to enter for the CVC.
+     * @param postalCodeLabel The label for the postal code input field.
+     * @param postalCodeValue The value to enter for the postal code.
+     */
+    public async fillCardDetailsAndSave(
+        cardholderNameLabel: string,
+        cardholderNameValue: string,
+        cardNumberLabel: string,
+        cardNumberValue: string,
+        expirationDateLabel: string,
+        expirationDateValue: string,
+        cVCLabel: string,
+        cVCValue: string,
+        postalCodeLabel: string,
+        postalCodeValue: string
+    ): Promise<void> {
+        await this.actions.switchToFrame(this.locators.inputPlaceholderLocator(cardholderNameLabel));
+        await this.actions.clearAndTypeText(this.locators.inputPlaceholderLocator(cardholderNameLabel), cardholderNameValue);
+        await this.actions.clearAndTypeText(this.locators.inputPlaceholderLocator(cardNumberLabel), cardNumberValue);
+        await this.actions.clearAndTypeText(this.locators.inputPlaceholderLocator(expirationDateLabel), expirationDateValue);
+        await this.actions.clearAndTypeText(this.locators.inputPlaceholderLocator(cVCLabel), cVCValue);
+        await this.actions.clearAndTypeText(this.locators.inputPlaceholderLocator(postalCodeLabel), postalCodeValue);
+        await this.actions.waitForElementReady(this.commonPageLocators.buttonContainsTextLocator('Save Card'));
+        await this.actions.click(this.commonPageLocators.buttonContainsTextLocator('Save Card'));
+        await this.actions.switchToDefaultContent();
+    }
+
+    public async fillBankDetailsAndSave(
+        accountHolderNameLabel: string,
+        accountHolderNameValue: string,
+        routingNumberLabel: string,
+        routingNumberValue: string,
+        accountNumberLabel: string,
+        accountNumberValue: string
+    ): Promise<void> {
+        await this.actions.switchToFrame(this.locators.inputPlaceholderLocator(accountHolderNameLabel));
+        await this.actions.clearAndTypeText(this.locators.inputPlaceholderLocator(accountHolderNameLabel), accountHolderNameValue);
+        await this.actions.clearAndTypeText(this.locators.inputPlaceholderLocator(routingNumberLabel), routingNumberValue);
+        await this.actions.clearAndTypeText(this.locators.inputPlaceholderLocator(accountNumberLabel), accountNumberValue);
+        await this.actions.waitForElementReady(this.commonPageLocators.buttonContainsTextLocator('Save Bank Account'));
+        await this.actions.click(this.commonPageLocators.buttonContainsTextLocator('Save Bank Account'));
+        await this.actions.switchToDefaultContent();
+    }
+
+    /**
+     * Verifies that the card has been added successfully by checking for the presence of the card content div on the payment settings page, indicating that the new payment method has been saved and is now visible in the list of payment methods for the customer.
+     */
+    public async verifyCardAddedSuccessfully(): Promise<void> {
+        await this.actions.waitForElementVisible(this.locators.cardContentDiv);
+        await this.actions.expectElementVisible(this.locators.cardContentDiv);
     }
 }

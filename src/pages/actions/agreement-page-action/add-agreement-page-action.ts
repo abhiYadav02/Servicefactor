@@ -32,6 +32,15 @@ export class AddAgreementPageAction {
     }
 
     /**
+     * Waits for the Agreements title to be visible on the page, which indicates that the user is on the Agreements page. 
+     * This is used to verify that the user has navigated to the correct page after performing certain actions, such as clicking on a link or button that should lead to the Agreements page.
+     */
+    public async waitForAgreementTitleToBeVisible(): Promise<void> {
+        await this.action.waitForElementVisible(this.commonPageLocator.h3TextLocator('Agreements'));
+        await this.action.expectElementVisible(this.commonPageLocator.h3TextLocator('Agreements'));
+    }
+
+    /**
      * Fills in the agreement plan details on the Add Agreement page, including the agreement name, original start date, and contract start date.
      * @param agreementName The name of the agreement to be added.
      * @param originalStartDate The original start date of the agreement.
@@ -106,6 +115,16 @@ export class AddAgreementPageAction {
         await this.action.expectElementVisible(this.commonPageLocator.labelContainsLocator('Expiration Date'));
         const expectedExpirationDate = this.calculateExpirationDate(contractStartDate);
         await this.action.expectInputValueEquals(this.locators.dateInput('Expiration Date'), expectedExpirationDate);
+    }
+
+    /**
+     * Verifies that the renewal date of the agreement is calculated correctly based on the contract start date and is displayed correctly on the Add Agreement page.
+     * @param contractStartDate The contract start date of the agreement, which is used to calculate the expected renewal date for verification.
+     */
+    public async verifyRenewalDateOfAgreementPeriod(contractStartDate: string): Promise<void> {
+        await this.action.expectElementVisible(this.commonPageLocator.labelContainsLocator('Renewal Date'));
+        const expectedRenewalDate = this.calculateExpirationDate(contractStartDate);
+        await this.action.expectInputValueEquals(this.locators.dateInput('Renewal Date'), expectedRenewalDate);
     }
 
     /**
@@ -283,6 +302,7 @@ export class AddAgreementPageAction {
      */
     public async addItemToWorkOrderForBillFromOffice(itemName: string, inspectionCount: number): Promise<void> {
         for (let i = 0; i < inspectionCount; i++) {
+            await this.action.waitForElementReady(this.locators.woAddItemLinkForBillFromOffice.nth(i));
             await this.action.click(this.locators.woAddItemLinkForBillFromOffice.nth(i));
             await this.action.waitForPageLoad();
             await this.action.waitForElementVisible(this.commonPageLocator.spanNormalizeTextLocator('Item Search'));
@@ -314,10 +334,21 @@ export class AddAgreementPageAction {
     }
 
     /**
+     * Verifies that the number of confirmation status inputs is double the inspection count.
+     * Each inspection row renders 2 confirmation status inputs, so 4 inspections → 8 inputs.
+     * @param inspectionCount The number of inspection rows.
+     */
+    public async verifyConfirmationStatusCount(inspectionCount: number): Promise<void> {
+        const actualCount = await this.action.getElementCount(this.locators.confirmationStatusInput);
+        await this.action.expectToBe(actualCount, inspectionCount * 2);
+    }
+
+    /**
      * Navigates to the customer details page by clicking on the customer name link on the page. This is used to navigate from the customer page to the agreement details page by first going to the customer details page and then clicking on the Agreements tab.
      * @param customerName The name of the customer to navigate to the details page for.
      */
     public async navigateToCustomerDetailsPage(customerName: string): Promise<void> {
+        await this.action.waitForPageLoad();
         await this.action.waitForElementReady(this.commonPageLocator.h3TextLocator(customerName));
         await this.action.click(this.commonPageLocator.h3TextLocator(customerName));
         await this.action.waitForPageLoad();
@@ -333,7 +364,18 @@ export class AddAgreementPageAction {
     }
 
     /**
-     * Clicks the schedule button for the work order associated with the agreement. This is used to navigate to the scheduling page for the work order after converting a confirmed inspection into a work order.
+     * Verifies the renewed agreement name is visible.
+     * @param agreementNumber Base agreement number used to derive the renewed name.
+     * @param renewalIndex Renewal sequence number (1 = first renewal, 2 = second, etc.). Defaults to 1.
+     */
+    public async verifyAgreementRenewedDisplayed(agreementNumber: string, renewalIndex: number): Promise<void> {
+        const suffix = String(renewalIndex).padStart(2, '0');
+        const renewedAgreementName = `${agreementNumber}-${suffix}`;
+        await this.action.expectElementVisible(this.locators.agreementNameByText(renewedAgreementName));
+    }
+
+    /**
+     * Clicks the work order schedule button and confirms if prompted.
      */
     public async clickWkoScheduleButton(): Promise<void> {
         await this.action.click(this.locators.wkoScheduleButton.first());
@@ -344,8 +386,7 @@ export class AddAgreementPageAction {
     }
 
     /**
-     * Schedules the work order by clicking the "Schedule" button, waiting for the Booking Availability page to load, 
-     * selecting a time slot, and clicking the "Schedule" button again to confirm the scheduling of the work order.
+     * Schedules the work order from Booking Availability.
      */
     public async scheduleWorkOrder(): Promise<void> {
         await this.action.waitForElementReady(this.locators.scheduleDialogButton);
@@ -416,6 +457,18 @@ export class AddAgreementPageAction {
     }
 
     /**
+     * Retrieves the name of the item that was added to the inspection list for a bill-from-office agreement. 
+     * It waits for the item name element to be ready, retrieves the text of the item name, and returns it as a string. 
+     * This is used to verify that the correct item name is displayed after adding an item to the inspection list.
+     * @return The name of the item that was added to the inspection list, as displayed on the page.
+     */
+    public async getNameOfItemAddedToInspection(): Promise<string> {
+        await this.action.waitForElementReady(this.commonPageLocator.inputPlaceholderLocator('Item Name'));
+        const itemName = await this.action.getInputValue(this.commonPageLocator.inputPlaceholderLocator('Item Name'));
+        return itemName;
+    }
+
+    /**
      * Verifies that the total price for the item added to the inspection is calculated correctly and displayed on the page. It retrieves the total amount displayed on the page, calculates the expected total based on the number of inspections and the price of the item, and compares the actual total with the expected total to ensure they match.
      * @param numberOfInspections The number of inspections for which the item was added, used to calculate the expected total price.
      * @param itemPrice The price of the item that was added to the inspection, used to calculate the expected total price.
@@ -466,6 +519,26 @@ export class AddAgreementPageAction {
         await this.action.waitForElementReady(this.locators.invoiceDate.first());
         const actualInvoiceDate = await this.action.getText(this.locators.invoiceDate.first());
         await this.action.expectToBe(actualInvoiceDate.trim(), expectedInvoiceDate);
+    }
+
+    /**
+     * After a renewal, verifies that every renewed invoice date is exactly 1 year after its
+     * corresponding original invoice date. Original invoices occupy indices 0…n-1 and the
+     * renewed batch starts at index n (where n = inspectionDates.length).
+     * @param inspectionDates Inspection dates captured before renewal — used only for the count offset.
+     */
+    public async verifyRenewInvoiceSchedule(inspectionDates: string[]): Promise<void> {
+        const count = inspectionDates.length;
+        for (let i = 0; i < count; i++) {
+            const originalLocator = this.locators.invoiceDate.nth(i);
+            await this.action.waitForElementReady(originalLocator);
+            const originalDate = await this.action.getText(originalLocator);
+            const expectedInvoiceDate = this.incrementDateYearByOne(originalDate.trim());
+            const renewedLocator = this.locators.invoiceDate.nth(count + i);
+            await this.action.waitForElementReady(renewedLocator);
+            const actualInvoiceDate = await this.action.getText(renewedLocator);
+            await this.action.expectToBe(actualInvoiceDate.trim(), expectedInvoiceDate);
+        }
     }
 
     /**
@@ -541,5 +614,141 @@ export class AddAgreementPageAction {
         const actualInvoiceNumber = await this.action.getText(this.locators.invoiceNumberOnWoAgreementPage.first());
         const expectedCode = expectedInvoiceNumber.replace(/^\(?\s*INV\s*-\s*/i, '').replace(/\)$/, '').trim();
         await this.action.expectToBe(actualInvoiceNumber.trim(), expectedCode);
+    }
+
+    /**
+     * Verifies that the "Renewal Price Type" label is displayed on the page.
+     */
+    public async verifyRenewalPriceTypeLabelDisplayed(): Promise<void> {
+        await this.action.expectElementVisible(this.commonPageLocator.labelContainsLocator('Renewal Price Type'));
+    }
+
+    /**
+     * Checks the specified option for the "Renewal Price Type" field by clicking on the corresponding option element on the page. This is used to select a renewal price type option for the agreement and to verify that the correct option can be selected.
+      * @param option The name of the renewal price type option to be checked (e.g., "Current Price" or "Contract Price").
+     */
+    public async checkRenewalPriceTypeOption(option: string): Promise<void> {
+        const locator = this.commonPageLocator.spanNormalizeTextLocator(option);
+        await this.action.waitForElementReady(locator);
+        await this.action.click(locator);
+    }
+
+    /**
+     * Verifies that the confirmation message displayed on the page matches the expected confirmation message when trying to renew an agreement. 
+     * This is used to confirm that the correct confirmation message is displayed when a user attempts to renew an agreement, ensuring that users receive the appropriate prompts during the renewal process.
+     */
+    public async verifyRenewAgreementConfirmation(): Promise<void> {
+        const actualMessage = await this.getConfirmationMessage();
+        const expectedMessage = TEXT_CONFIG.en.renew_agreement_confirmation_text;
+        await this.action.expectToBe(actualMessage.trim(), expectedMessage);
+    }
+
+    /**
+     * Clicks the "Renew Agreement" button on the agreement details page to initiate the agreement renewal process. 
+     * This is used to start the renewal process for an agreement and to verify that the correct confirmation message is displayed when attempting to renew the agreement.
+     */
+    public async clickRenewAgreementButton(): Promise<void> {
+        await this.action.waitForElementReady(this.locators.renewAgreementButton);
+        await this.action.click(this.locators.renewAgreementButton);
+    }
+
+    /**
+     * Renews the agreement by navigating to the customer details page, clicking on the "Renew Agreement" button, verifying the confirmation message that appears, clicking the continue button on the confirmation message, waiting for the page to load after renewing the agreement, and verifying that the renewed agreement name is displayed on the page. 
+      * This is used to renew an agreement and to verify that the correct confirmation message is displayed during the renewal process, as well as to confirm that the renewed agreement is displayed correctly after the renewal is completed.
+      * @param customerName The name of the customer whose agreement is being renewed, used to navigate to the customer details page.
+      * @param agreementNumber The base agreement number used to derive the renewed agreement name for verification after renewal.
+     */
+    public async renewAgreementAndVerify(): Promise<void> {
+        await this.action.waitForPageLoad();
+        await this.waitForAgreementTitleToBeVisible();
+        await this.clickRenewAgreementButton();
+        await this.action.waitForPageLoad();
+        await this.verifyRenewAgreementConfirmation();
+        await this.action.waitForElementReady(this.locators.confirmDialogAcceptButton);
+        await this.action.click(this.locators.confirmDialogAcceptButton);
+        await this.action.waitForPageLoad();
+    }
+
+    /**
+     * Verifies that the contract price for the item added to the inspection is displayed correctly after renewing the agreement. 
+     * It retrieves the price of the item from the page, compares it with the expected price, and ensures that they match.
+     * @param expectedPrice The expected contract price for the item after renewing the agreement, used for verification against the actual price displayed on the page.
+     */
+    public async verifyContractPriceAfterRenewal(expectedPrice: string): Promise<void> {
+        await this.action.waitForElementReady(this.locators.itemLocator);
+        await this.action.click(this.locators.itemLocator);
+        const actualPrice = await this.getPriceForItemAddedToInspection();
+        await this.action.expectToBe(actualPrice.trim(), expectedPrice);
+        await this.commonPageAction.clickDialogHeaderCloseButton();
+    }
+
+    /**
+     * Verifies that the current price for the item added to the inspection is displayed correctly after renewing the agreement. 
+     * It retrieves the price of the item from the page, compares it with the expected price, and ensures that they match.
+     * @param expectedPrice The expected current price for the item after renewing the agreement, used for verification against the actual price displayed on the page.
+     */
+    public async verifyCurrentPriceAfterRenewal(expectedPrice: string): Promise<void> {
+        await this.action.waitForElementReady(this.locators.itemLocator);
+        await this.action.click(this.locators.itemLocator);
+        const actualPrice = await this.getPriceForItemAddedToInspection();
+        await this.action.expectToBe(actualPrice.trim(), expectedPrice);
+        await this.commonPageAction.clickDialogHeaderCloseButton();
+    }
+
+    /**
+     * Verifies that when a user tries to create a recurring agreement without selecting "Automatic Payment" as the payment type, an error message is displayed indicating that automatic payment is mandatory for recurring agreements. 
+     * This is used to ensure that users are informed about the requirement to select automatic payment for recurring agreements and to prevent the creation of recurring agreements without the necessary payment type selected.
+     */
+    public async verifyAutomaticPaymentMandatoryForRecurringAgreement(): Promise<void> {
+        const actualMessage = await this.commonPageAction.getToastMessage();
+        await this.action.expectToBe(actualMessage, TEXT_CONFIG.en.recurring_agreement_payment_type_error_text);
+    }
+
+    /**
+     * Selects the "Card" payment method from the payment method dropdown when creating an agreement.
+     * It waits for the dropdown to be ready, clicks to open the dropdown, waits for the "Card" option to be ready, and clicks on the "Card" option to select it as the payment method for the agreement.
+     */
+    public async selectCardPaymentMethod(): Promise<void> {
+        await this.action.waitForElementReady(this.locators.dropdownLocator);
+        await this.action.clickWithRetry(this.locators.dropdownLocator, this.locators.cardPaymentMethodOption);
+        await this.action.click(this.locators.cardPaymentMethodOption);
+    }
+
+    /**
+     * Reads the inspection dates displayed in the inspection table.
+     * @param count Number of inspection rows to read (e.g., 4 for four inspections).
+     * @returns Array of date strings in MM/DD/YYYY format, one per inspection row.
+     */
+    public async getInspectionDates(count: number): Promise<string[]> {
+        const dates: string[] = [];
+        for (let i = 1; i <= count; i++) {
+            await this.action.waitForElementReady(this.locators.inspectionDateLocator(i));
+            const dateText = await this.action.getText(this.locators.inspectionDateLocator(i));
+            dates.push(dateText.trim());
+        }
+        return dates;
+    }
+
+    /**
+     * After a renewal, verifies that every inspection date has had its year incremented by 1.
+     * @param originalDates Inspection dates captured before renewal, in MM/DD/YYYY format.
+     */
+    public async verifyRenewedInspectionDates(originalDates: string[]): Promise<void> {
+        const offset = originalDates.length;
+        for (let i = 0; i < originalDates.length; i++) {
+            const expectedDate = this.incrementDateYearByOne(originalDates[i]);
+            const renewedIndex = offset + i + 1;
+            await this.action.waitForElementReady(this.locators.inspectionDateLocator(renewedIndex));
+            const actualDate = await this.action.getText(this.locators.inspectionDateLocator(renewedIndex));
+            await this.action.expectToBe(actualDate.trim(), expectedDate);
+        }
+    }
+
+    /**
+     * Increments the year component of a MM/DD/YYYY date string by exactly 1.
+     */
+    private incrementDateYearByOne(date: string): string {
+        const [month, day, year] = date.split('/');
+        return `${month}/${day}/${Number(year) + 1}`;
     }
 }

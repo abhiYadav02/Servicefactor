@@ -35,7 +35,7 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Run Tests
-        run: npm run add-new-customer-test
+        run: npm run service-agreement-test
 
       # --- Cleanup old artifacts to free up storage ---
       - name: Delete Old Artifacts (Keep Latest 3)

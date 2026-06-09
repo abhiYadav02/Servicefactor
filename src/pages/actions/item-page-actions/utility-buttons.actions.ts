@@ -314,4 +314,15 @@ export class UtilityButtonsActions {
         await this.actions.waitForElementReady(dropdownOptionLocator);
         await this.actions.click(dropdownOptionLocator);
     }
+
+    /**
+     * Updates the selling price of an item by clicking the edit button, waiting for the selling price input field to be visible, clearing its current value, and typing the new selling price.
+     * @param newSellingPrice The new selling price value to be entered into the selling price input field.
+     */
+    public async updateSellingPrice(newSellingPrice: string): Promise<void> {
+        const sellingPriceInputLocator = this.inventoryPageLocator.getItemInputLocator('Price/Rate').first();
+        await this.actions.waitForElementVisible(sellingPriceInputLocator);
+        await this.actions.clearInput(sellingPriceInputLocator);
+        await this.actions.typeText(sellingPriceInputLocator, newSellingPrice);
+    }
 }

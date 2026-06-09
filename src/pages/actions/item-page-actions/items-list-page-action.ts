@@ -214,6 +214,15 @@ export class ItemsListPageAction {
     }
 
     /**
+     * Clicks on the specified item name link in the items list to navigate to the item details page, and waits for the item details page to load by checking for the presence of the item name header text that matches the specified item name.
+     * @param itemName The name of the item to click on in the items list to navigate to its details page.
+     */
+    public async clickItemName(itemName: string): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.itemName(itemName).first());
+        await this.actions.click(this.locators.itemName(itemName).first());
+    }
+
+    /**
      * Verifies that the updated percentage value is correctly reflected in the item list after performing an update action on an item, by clicking on the item to navigate to its details page, retrieving the actual percentage value from the specified cost label input field, and asserting that it matches the expected percentage value.
      * @param costLabel The label of the cost field to retrieve the updated percentage value from (e.g., "Cost").
      * @param percentageValue The expected percentage value that should be reflected in the item list after the update action is performed.

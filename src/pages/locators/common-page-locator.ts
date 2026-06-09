@@ -42,6 +42,9 @@ export class CommonPageLocator {
     public readonly listItemLocator: (text: string) => Locator;
     public readonly labelContainsLocator: (text: string) => Locator;
     public readonly tableActionLink: Locator;
+    public readonly editButtonLocator: Locator;
+    public readonly dialogHeaderCloseButton: Locator;
+    public readonly saveButtonLocator: Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -85,5 +88,8 @@ export class CommonPageLocator {
         this.listItemLocator = (text: string) => locatorUtils.getLocator(page, `//li[@aria-label="${text}"]`);
         this.labelContainsLocator = (text: string) => locatorUtils.getLocator(page, `//label[contains(text(),"${text}")]`);
         this.tableActionLink = locatorUtils.getLocator(page, '//a[@class="table-action-link row-link"]');
+        this.editButtonLocator = locatorUtils.getLocator(page, '//input[@value="Edit"]');
+        this.dialogHeaderCloseButton = locatorUtils.getLocator(page, '//button[contains(@class, "dialog-header-close")]');
+        this.saveButtonLocator = locatorUtils.getLocator(page, '//input[@value="Save"]');
     }
 }

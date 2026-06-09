@@ -105,6 +105,7 @@ export class CommonPageAction {
   public async clickEditButton(): Promise<void> {
     await this.actions.waitForElementClickable(this.locators.editButton);
     await this.actions.click(this.locators.editButton);
+    await this.actions.waitForPageLoad();
   }
 
   /**
@@ -194,6 +195,31 @@ export class CommonPageAction {
   public async clickViewDetailsIcon(index: number): Promise<void> {
     await this.actions.waitForElementReady(this.locators.viewDetailsIcon.nth(index));
     await this.actions.click(this.locators.viewDetailsIcon.nth(index));
+  }
+
+  /**
+   * Clicks the edit button for a specific item in a table.
+   */
+  public async clickEditButtonInTable(): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.editButtonLocator);
+    await this.actions.click(this.locators.editButtonLocator);
+  }
+
+  /**
+   * Clicks the close button in a dialog header to close the dialog.
+   */
+  public async clickDialogHeaderCloseButton(): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.dialogHeaderCloseButton);
+    await this.actions.click(this.locators.dialogHeaderCloseButton);
+  }
+
+  /**
+   * Clicks the save button on the page. 
+   * This is a common action that can be used across different pages when saving changes in edit mode.
+   */
+  public async clickSaveButton(): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.saveButtonLocator);
+    await this.actions.click(this.locators.saveButtonLocator);
   }
 }
 

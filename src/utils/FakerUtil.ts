@@ -273,4 +273,92 @@ export class FakerUtil {
         const serviceCharge = faker.commerce.price({ min: 10, max: 500, dec: 2 }).toString();
         return serviceCharge;
     }
+
+    /**
+     * Generates a random card holder full name.
+     * @returns A fake card holder name (e.g., "John Doe").
+     */
+    public static getCardHolderName(): string {
+        const cardHolderName = faker.person.fullName();
+        return cardHolderName;
+    }
+
+    /**
+     * Returns a known-valid USA-standard credit card number (Visa or Mastercard, 16 digits, no spaces).
+     * Uses a curated list of industry-standard test PANs that always pass Luhn validation.
+     * Use getCardData() when you need an Amex card with its matching 4-digit CVV.
+     * @returns A fake Visa or Mastercard number (e.g., "4111111111111111").
+     */
+    public static getCardNumber(): string {
+        const testCards = [
+            '4111111111111111', // Visa
+            '4242424242424242', // Visa
+            '4000056655665556', // Visa debit
+            '4012888888881881', // Visa
+            '4917610000000000', // Visa
+            '4532015112830366', // Visa
+            '4539578763621486', // Visa
+            '4916338506082832', // Visa
+            '5555555555554444', // Mastercard
+            '5105105105105100', // Mastercard
+            '5200828282828210', // Mastercard debit
+            '5425233430109903', // Mastercard
+            '2223000048400011', // Mastercard (2-series)
+            '2221000000000009', // Mastercard (2-series)
+            '5500005555555559', // Mastercard
+            '5300000000000006', // Mastercard
+        ];
+        return faker.helpers.arrayElement(testCards);
+    }
+
+    /**
+     * Generates a random card expiry date in MM/YY format with a year between 2026–2032.
+     * @returns A fake expiry date (e.g., "07/28").
+     */
+    public static getExpiryDate(): string {
+        const month = faker.number.int({ min: 1, max: 12 }).toString().padStart(2, '0');
+        const year = faker.number.int({ min: 26, max: 32 }).toString();
+        return `${month}/${year}`;
+    }
+
+    /**
+     * Generates a CVV matched to the given card number.
+     * American Express (starts with 34 or 37) returns 4 digits; all others return 3 digits.
+     * @param cardNumber - The card number to derive CVV length from (optional).
+     * @returns A fake CVV (e.g., "394" or "3941" for Amex).
+     */
+    public static getCVV(cardNumber?: string): string {
+        const isAmex = cardNumber ? /^3[47]/.test(cardNumber.replace(/[\s-]/g, '')) : false;
+        return faker.string.numeric(isAmex ? 4 : 3);
+    }
+
+    /**
+     * Generates a consistent, valid USA-standard card set: number, CVV, and issuer.
+     * American Express cards receive a 4-digit CVV; all others receive 3 digits.
+     * @param issuer - Optional specific issuer ('visa' | 'mastercard' | 'american_express' | 'discover').
+     * @returns An object with { issuer, number, cvv } (e.g., { issuer: 'visa', number: '4111111111111111', cvv: '394' }).
+     */
+    public static getCardData(issuer?: 'visa' | 'mastercard' | 'american_express' | 'discover'): {
+        issuer: string;
+        number: string;
+        cvv: string;
+    } {
+        const selectedIssuer = issuer ?? faker.helpers.arrayElement(
+            ['visa', 'mastercard', 'american_express', 'discover'] as const
+        );
+        const number = faker.finance.creditCardNumber({ issuer: selectedIssuer }).replace(/[\s-]/g, '');
+        const cvv = selectedIssuer === 'american_express'
+            ? faker.string.numeric(4)
+            : faker.string.numeric(3);
+        return { issuer: selectedIssuer, number, cvv };
+    }
+
+    /**
+     * Generates a random US postal (ZIP) code.
+     * @returns A fake postal code (e.g., "90210").
+     */
+    public static getPostalCode(): string {
+        const postalCode = faker.location.zipCode();
+        return postalCode;
+    }
 }

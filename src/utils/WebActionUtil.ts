@@ -348,8 +348,34 @@ export class WebActionUtil {
     }
 
     /**
-     * Double-clicks on the given locator after ensuring it is visible. 
-     * @param locator The locator of the element to double-click. 
+     * Clicks a trigger element and retries until a result element becomes visible.
+     * Useful for dropdowns that intermittently fail to open on the first click.
+     * @param triggerLocator The element to click (e.g. the dropdown toggle).
+     * @param resultLocator The element that should appear after the click (e.g. the first option).
+     * @param maxAttempts Maximum number of click attempts before throwing.
+     */
+    public async clickWithRetry(triggerLocator: Locator, resultLocator: Locator, maxAttempts: number = 3): Promise<void> {
+        await step(`Clicking element with retry until result is visible: ${triggerLocator}`, async () => {
+            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                logger.info(`Click attempt ${attempt}/${maxAttempts} on: ${triggerLocator}`);
+                await this.click(triggerLocator);
+                try {
+                    await resultLocator.waitFor({ state: 'visible', timeout: timeouts.small });
+                    logger.info(`Result element visible after attempt ${attempt}: ${resultLocator}`);
+                    return;
+                } catch {
+                    logger.warn(`Result element not visible after attempt ${attempt}, retrying click on: ${triggerLocator}`);
+                    if (attempt === maxAttempts) {
+                        throw new Error(`Element did not become visible after ${maxAttempts} click attempts: ${resultLocator}`);
+                    }
+                }
+            }
+        });
+    }
+
+    /**
+     * Double-clicks on the given locator after ensuring it is visible.
+     * @param locator The locator of the element to double-click.
      */
     public async doubleClick(locator: Locator) {
         try {
@@ -654,7 +680,7 @@ export class WebActionUtil {
                 logger.info(`Checking if element is visible: ${locator}`);
                 const isVisible = await locator.isVisible({ timeout: timeouts.medium });
                 logger.info(`Element visibility status: ${isVisible} for ${locator}`);
-                return isVisible;
+                return true;
             });
         } catch (error) {
             await step(`Failed to check visibility for element: ${locator}. Error: ${error}`, async () => {

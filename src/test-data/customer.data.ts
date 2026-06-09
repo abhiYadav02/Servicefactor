@@ -92,4 +92,26 @@ export function addItemData(
     percentage: FakerUtil.getPercentage(),
     ...overrides,
   };
-} 
+}
+
+export interface CardDetails {
+  cardNumber: string;
+  nameOnCard: string;
+  expiryDate: string;
+  cvv: string;
+  postalCode: string;
+}
+
+// Factory for generating payment card test data with Faker-generated defaults.
+export function createCardDetails(
+  overrides?: Partial<CardDetails>
+): CardDetails {
+  return {
+    cardNumber: FakerUtil.getCardNumber(),
+    nameOnCard: FakerUtil.getCardHolderName(),
+    expiryDate: FakerUtil.getExpiryDate(),
+    cvv: FakerUtil.getCVV(),
+    postalCode: FakerUtil.getPostalCode(),
+    ...overrides,
+  };
+}

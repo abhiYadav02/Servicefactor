@@ -38,6 +38,13 @@ export class AddAgreementPageLocator {
     public readonly invoiceNumber: Locator;
     public readonly plusButtonLocator: Locator;
     public readonly invoiceNumberOnWoAgreementPage: Locator;
+    public readonly renewAgreementButton: Locator;
+    public readonly agreementNameByText: (name: string) => Locator;
+    public readonly itemLocator: Locator;
+    public readonly confirmDialogAcceptButton: Locator;
+    public readonly dropdownLocator: Locator;
+    public readonly cardPaymentMethodOption: Locator;
+    public readonly inspectionDateLocator: (index: number) => Locator;
 
     /**
      * Initializes locators for the Add Agreement page.
@@ -77,5 +84,12 @@ export class AddAgreementPageLocator {
         this.invoiceNumber = locatorUtils.getLocator(page, '//h3[@class="inv-date txt-bold"]/span');
         this.plusButtonLocator = locatorUtils.getLocator(page, '//span[@class="icon icon-plus"]');
         this.invoiceNumberOnWoAgreementPage = locatorUtils.getLocator(page, '//a[contains(@href,"cusinvoice/invoice")]');
+        this.renewAgreementButton = locatorUtils.getLocator(page, '//button[contains(text(),"Renew")]');
+        this.agreementNameByText = (name: string) => locatorUtils.getLocator(page, `//span[@class="agr-name" and contains(text(),"${name}")]`);
+        this.itemLocator = locatorUtils.getLocator(page, '//span[contains(@clas,"drop-item pointer")]');
+        this.confirmDialogAcceptButton = locatorUtils.getLocator(page, '//button[contains(@class,"confirm-dialog-accept")]');
+        this.dropdownLocator = locatorUtils.getLocator(page, '//div[contains(@class,"dropdown p-component")]');
+        this.cardPaymentMethodOption = locatorUtils.getLocator(page, '//li[contains(@aria-label,"Card ending in")]');
+        this.inspectionDateLocator = (index: number) => locatorUtils.getLocator(page, `tbody tr:nth-child(${index}) td:nth-child(2)`);
     }
 }

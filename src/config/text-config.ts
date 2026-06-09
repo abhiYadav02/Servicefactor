@@ -8,5 +8,7 @@ export const TEXT_CONFIG = {
         data_has_been_saved_successfully_text: 'Data has been saved successfully!',
         contract_invoices_already_created_text: 'Contract invoices have already been automatically created for today’s date.  Please manually create the contract invoice for today if applicable.',
         continue_confirmation_message_text: 'This will manually create the S/A Invoice.  Do you wish to continue?',
+        renew_agreement_confirmation_text: 'Are you sure to renew this Service Agreement ?',
+        recurring_agreement_payment_type_error_text: 'For Recurring, payment type must be Automatic payment!'
     },
 };

@@ -10,6 +10,7 @@ export class ItemsListPageLocator {
     public readonly itemsFilterDropdown: Locator;
     public readonly searchInput: Locator;
     public readonly itemNameLink: Locator;
+    public readonly itemName: (itemName: string) => Locator;
     public readonly navLink: (tabName: string) => Locator;
     public readonly fileUploadInput: Locator;
     public readonly itemsFilterButton: Locator;
@@ -31,6 +32,7 @@ export class ItemsListPageLocator {
         this.itemsFilterDropdown = locatorUtils.getLocator(page, '//select[contains(@class,"form-control custom-form-control")]');
         this.searchInput = locatorUtils.getLocator(page, '//input[@name="search"]');
         this.itemNameLink = locatorUtils.getLocator(page, '//a[@class="table-action-link item-name"]');
+        this.itemName= (itemName: string) =>locatorUtils.getLocator(page, `//a[contains(text(),"${itemName}")]`);
         this.navLink = (tabName: string) => locatorUtils.getLocator(page, `//a[contains(@class,"nav-link") and normalize-space()="${tabName}"]`);
         this.fileUploadInput = locatorUtils.getLocator(page, '//input[@class="file-upload ng-star-inserted"]');
         this.itemsFilterButton = locatorUtils.getLocator(page, '//span[@class="icon icon-filter"]');
