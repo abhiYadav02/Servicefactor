@@ -287,7 +287,7 @@ test.describe("Service Agreement Test", { tag: ['@regression', '@web'] }, () => 
         });
     });
 
-    test.only('Verify Work Order creation and status reflection in Agreement tab for Service Agreement with Bill from Office, Maintenance Schedule, and Not Confirmed Inspection', async ({
+    test('Verify Work Order creation and status reflection in Agreement tab for Service Agreement with Bill from Office, Maintenance Schedule, and Not Confirmed Inspection', async ({
         loginPage, homePage, addCustomerPage, customerDetailsPage, agreementTypesPageAction, dispatchBoardPage, commonPage, customerListPage, addAgreementPageAction
     }) => {
         customerData = createCustomerData();
