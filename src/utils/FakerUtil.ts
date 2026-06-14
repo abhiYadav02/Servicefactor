@@ -1,4 +1,5 @@
 import { faker } from '@faker-js/faker';
+import { RandomImageUtil } from './RandomImageUtil';
 
 /**
  * Utility class for generating fake data using Faker library.
@@ -360,5 +361,91 @@ export class FakerUtil {
     public static getPostalCode(): string {
         const postalCode = faker.location.zipCode();
         return postalCode;
+    }
+
+    /** Returns 2–4 lorem sentences for use as an employee bio. */
+    public static getEmployeeBio(): string {
+        return faker.lorem.sentences({ min: 2, max: 4 });
+    }
+
+    /** Returns a random department name from a fixed list. */
+    public static getDepartment(): string {
+        const departments = ['Engineering', 'Sales', 'Marketing', 'HR', 'Finance', 'Customer Support'];
+        return faker.helpers.arrayElement(departments);
+    }
+
+    /** Returns a randomly generated URL for use as a review link. */
+    public static getReviewLink(): string {
+        return faker.internet.url();
+    }
+
+    /** Returns 1–3 lorem sentences for use as review text. */
+    public static getReviewText(): string {
+        return faker.lorem.sentences({ min: 1, max: 3 });
+    }
+
+    /** Generates a random solid-color PNG locally and returns its file path. */
+    public static getProfilePicture(): string {
+        return RandomImageUtil.generateRandomImage();
+    }
+
+    /** Returns a random GPS marker color as a 6-character hex string (no #). */
+    public static getGPSMarkerColor(): string {
+        const colors = ['FF0000', '0000FF', '008000', 'FFD700', '800080'];
+        return faker.helpers.arrayElement(colors);
+    }
+
+    /** Returns a random regular pay rate in dollars (integer, $15–$50). */
+    public static getRegularPay(): number {
+        return faker.number.int({ min: 15, max: 50 });
+    }
+
+    /** Returns a random regular burden percentage (integer, 10–99). */
+    public static getRegularBurden(): number {
+        return faker.number.int({ min: 10, max: 99 });
+    }
+
+    /** Returns a random overtime pay rate in dollars (integer, $20–$80). */
+    public static getOvertimePay(): number {
+        return faker.number.int({ min: 20, max: 80 });
+    }
+
+    /** Returns a random overtime burden percentage (integer, 10–99). */
+    public static getOvertimeBurden(): number {
+        return faker.number.int({ min: 10, max: 99 });
+    }
+
+    /** Returns a random double-time pay rate in dollars (integer, $25–$100). */
+    public static getDoubleTimePay(): number {
+        return faker.number.int({ min: 25, max: 100 });
+    }
+
+    /** Returns a random double-time burden percentage (integer, 10–99). */
+    public static getDoubleTimeBurden(): number {
+        return faker.number.int({ min: 10, max: 99 });
+    }
+
+    /** Generates random pay rates and burdens for regular, overtime, and double time. */
+    public static getEmployeePayRates(): {
+        regularPay: number;
+        regularBurden: number;
+        overtimePay: number;
+        overtimeBurden: number;
+        doubleTimePay: number;
+        doubleTimeBurden: number;
+    } {
+        return {
+            regularPay: FakerUtil.getRegularPay(),
+            regularBurden: FakerUtil.getRegularBurden(),
+            overtimePay: FakerUtil.getOvertimePay(),
+            overtimeBurden: FakerUtil.getOvertimeBurden(),
+            doubleTimePay: FakerUtil.getDoubleTimePay(),
+            doubleTimeBurden: FakerUtil.getDoubleTimeBurden()
+        };
+    }
+
+    /** Returns a random skill from a fixed list. */
+    public static getSkills(): string {
+        return faker.person.jobType();
     }
 }

@@ -53,16 +53,27 @@ export class HomePageActions {
     }
 
     /**
+     * Navigates to the Dispatch Board by clicking on the Dispatch Board block.
+     */
+    public async navigateToDispatchBoard(): Promise<void> {
+        await this.actions.waitForElementVisible(this.commonPageLocators.divTitleLocator('Dispatch Board'));
+        await this.actions.click(this.commonPageLocators.divTitleLocator('Dispatch Board'));
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
      * Performs logout by clicking on the user block and then the logout option.
      */
     public async performLogout(): Promise<void> {
         await this.actions.click(this.locators.web_user_block);
         await this.actions.click(this.locators.logout);
-        const confirmationBtn = this.commonPageLocators.confirmationYesButton;
-        if (await this.actions.isVisible(confirmationBtn)) {
-            await this.actions.waitForElementClickable(confirmationBtn);
-            await this.actions.click(confirmationBtn);
-        } else {
+        try {
+            const confirmationBtn = this.commonPageLocators.confirmationYesButton;
+            if (await this.actions.isVisible(confirmationBtn)) {
+                await this.actions.waitForElementClickable(confirmationBtn);
+                await this.actions.click(confirmationBtn);
+            }
+        } catch {
             logger.info('Confirmation dialog did not appear, skipping');
         }
     }

@@ -33,6 +33,9 @@ import { UtilityButtonsActions } from '../pages/actions/item-page-actions/utilit
 import { UpdateUtilityAction } from '../pages/actions/item-page-actions/update-utility-action';
 import { QuotePageAction } from '../pages/actions/quote-page-action/quote-page-action';
 import { AgreementTypesPageAction } from '../pages/actions/master-settings-actions/agreement-types-page-action';
+import { EmployeesPageActions } from '../pages/actions/master-settings-actions/employee-page-action/employees-page-action';
+import { TechPayRatesTabActions } from '../pages/actions/master-settings-actions/employee-page-action/tech-pay-rates-page-actions';
+import { EmployeesSkillPageActions } from '../pages/actions/master-settings-actions/employee-page-action/employees-skill-page-action';
 
 type CoreFixtures = {
   config: ConfigUtil;
@@ -46,6 +49,9 @@ type CustomerFixtures = {
   customerDetailsPage: CustomerDetailsPageAction;
   customerListPage: CustomerListPageAction;
   masterSettingsPage: CustomerPageAction;
+  employeesPage: EmployeesPageActions;
+  payRatesTabAction: TechPayRatesTabActions;
+  employeesSkillPage: EmployeesSkillPageActions;
 };
 
 type WorkorderFixtures = {
@@ -109,8 +115,10 @@ export const test = base.extend<MyFixtures>({
     initializeFramework(page);
     const commonPage = new CommonPageAction(page);
     const stopPopupHandler = commonPage.startAnnouncementPopupHandler();
+    const stopChatWidgetHandler = commonPage.closeChatWidgetIfPresent();
     await use(page);
     stopPopupHandler();
+    stopChatWidgetHandler();
 
     const status = testInfo.status;
     const icon = status === 'passed' ? '✅' : status === 'failed' ? '❌' : '⚠️';
@@ -131,7 +139,9 @@ export const test = base.extend<MyFixtures>({
   customerDetailsPage: pageFixture(CustomerDetailsPageAction),
   customerListPage: pageFixture(CustomerListPageAction),
   masterSettingsPage: pageFixture(CustomerPageAction),
-
+  employeesPage: pageFixture(EmployeesPageActions),
+  employeesSkillPage: pageFixture(EmployeesSkillPageActions),
+  payRatesTabAction: pageFixture(TechPayRatesTabActions),
   // ── Workorder fixtures ────────────────────────────────────
   workorderPage: pageFixture(WorkorderPageAction),
   workOrderPageSettings: pageFixture(WorkOrderSettingsPageAction),

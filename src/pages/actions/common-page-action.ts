@@ -5,8 +5,10 @@ import { CommonPageLocator } from "../locators/common-page-locator";
 export class CommonPageAction {
   private actions: WebActionUtil;
   private locators: CommonPageLocator;
+  private page: Page;
 
   constructor(page: Page) {
+    this.page = page;
     this.actions = WebActionUtil.getInstance();
     this.locators = new CommonPageLocator(page);
   }
@@ -99,6 +101,15 @@ export class CommonPageAction {
   }
 
   /**
+   * Clicks the confirmation "No" button in a confirmation dialog. This can be used to cancel an action when the confirmation dialog appears.
+   * This method is added in the common page action since it can be used across multiple pages that have a confirmation dialog with the same locator for the "No" button.
+   */
+  public async clickConfirmationNoButton(): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.confirmationNoButton);
+    await this.actions.click(this.locators.confirmationNoButton);
+  }
+
+  /**
    * Clicks the edit button on the page. This is commonly used on details pages to switch to edit mode.
     * It is added here in the common page action since it can be used across multiple pages that have an edit button with the same locator.
    */
@@ -133,6 +144,35 @@ export class CommonPageAction {
     await this.actions.click(this.locators.sidebarMenu('Home'));
     await this.actions.expectUrlContains('/home');
     await this.actions.waitForPageLoad();
+  }
+
+  /**
+   * Closes the chat widget if it is present on the page. Uses frame.evaluate() to click
+   * the minimize button silently — avoids Playwright action step logging that would pollute
+   * the test report with repeated failed "Click" entries.
+   */
+  public closeChatWidgetIfPresent(): () => void {
+    let active = true;
+    const poll = async () => {
+      while (active) {
+        try {
+          const chatFrame = this.page.frames().find(f => {
+            try { return f.url().includes('salesiq') || f.url().includes('zoho'); } catch { return false; }
+          });
+          if (chatFrame) {
+            await chatFrame.evaluate(() => {
+              const btn = document.querySelector('[aria-label="Minimize live chat window"]');
+              if (btn instanceof HTMLElement && btn.offsetParent !== null) btn.click();
+            }).catch(() => {});
+          }
+        } catch {
+          console.warn('Error while minimizing chat widget, but ignoring to avoid test failure.');
+        }
+        await new Promise<void>(resolve => setTimeout(resolve, 1000));
+      }
+    };
+    poll();
+    return () => { active = false; };
   }
 
   /**
@@ -221,5 +261,12 @@ export class CommonPageAction {
     await this.actions.waitForElementReady(this.locators.saveButtonLocator);
     await this.actions.click(this.locators.saveButtonLocator);
   }
-}
 
+  /**
+   * Clicks the edit action link in a table row. This is commonly used in list pages where each row has an edit link to navigate to the edit form for that item. The locator for the edit link is defined in the common page locators since it can be used across multiple pages with similar table structures.
+   */
+  public async clickOnEditTableActionLink(): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.editTableActionLink);
+    await this.actions.click(this.locators.editTableActionLink);
+  }
+}

@@ -45,6 +45,9 @@ export class CommonPageLocator {
     public readonly editButtonLocator: Locator;
     public readonly dialogHeaderCloseButton: Locator;
     public readonly saveButtonLocator: Locator;
+    public readonly minimizeChatButton: Locator;
+    public readonly searchInput: Locator;
+    public readonly editTableActionLink: Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -91,5 +94,8 @@ export class CommonPageLocator {
         this.editButtonLocator = locatorUtils.getLocator(page, '//input[@value="Edit"]');
         this.dialogHeaderCloseButton = locatorUtils.getLocator(page, '//button[contains(@class, "dialog-header-close")]');
         this.saveButtonLocator = locatorUtils.getLocator(page, '//input[@value="Save"]');
+        this.minimizeChatButton = page.frameLocator('//iframe[@title="SalesIQ Chatwindow"]').locator('//div[@aria-label="Minimize live chat window"]');
+        this.searchInput = locatorUtils.getLocator(page, '//input[@name="search"]');
+        this.editTableActionLink = locatorUtils.getLocator(page, '//a[@title="Edit"]');
     }
 }

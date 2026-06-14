@@ -26,6 +26,20 @@ export async function getFutureDate(days: number): Promise<string> {
 }
 
 /**
+ * Utility function to get a past date based on the number of days provided.
+ * @param days Number of days to subtract from the current date.
+ * @returns Past date in "MM/DD/YYYY" format.
+ */
+export async function getPastDate(days: number): Promise<string> {
+    const currentDate = new Date();
+    currentDate.setDate(currentDate.getDate() - days);
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+    const day = String(currentDate.getDate()).padStart(2, '0');
+    return `${month}/${day}/${year}`;
+}
+
+/**
  * Utility function to get the current day of the month.
  * @returns Current day of the month as a string.
  */

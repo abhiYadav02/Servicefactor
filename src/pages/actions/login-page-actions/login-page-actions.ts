@@ -3,14 +3,17 @@ import { WebActionUtil } from '../../../utils/WebActionUtil';
 import { LoginPageLocators } from '../../locators/login-page-locator';
 import { timeouts } from '../../../config/timeouts-config';
 import logger from '../../../config/logger-config';
+import { CommonPageAction } from '../common-page-action';
 
 export class LoginPageAction {
   private actions: WebActionUtil;
   private locators: LoginPageLocators;
+  private readonly commonPageAction: CommonPageAction;
 
   constructor(page: Page) {
     this.actions = WebActionUtil.getInstance();
     this.locators = new LoginPageLocators(page);
+    this.commonPageAction = new CommonPageAction(page);
   }
 
   /**
@@ -72,5 +75,14 @@ export class LoginPageAction {
     } catch (error) {
       logger.error('Error minimizing chat widget:', error);
     }
+  }
+
+  /**
+   * Verifies that the login attempt is blocked and the appropriate error message is displayed when office accessibility is turned off for an employee.
+    * This method checks for a specific error message that indicates the user does not have office access.
+   */
+  public async verifyLoginBlocked(errorMsg: string): Promise<void> {
+    const errorMessage = await this.commonPageAction.getToastMessage();
+    await this.actions.expectToBe(errorMessage, errorMsg);
   }
 }
