@@ -62,7 +62,7 @@ export class CustomerPageAction {
             markup: await this.actions.getSelectedOptionText(this.locators.markupSelect),
             laborRateType: await this.actions.getInputValue(this.locators.laborRateTypeAutocomplete.first(), false),
             active: await this.actions.isChecked(this.locators.activeCheckbox),
-            leadSource: await this.actions.getInputValue(this.locators.leadSourceInput),
+            leadSource: await this.actions.getInputValue(this.locators.leadSourceInput, false),
             billFromOffice: await this.actions.isChecked(this.locators.billFromOfficeCheckbox)
         };
     }

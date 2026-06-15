@@ -83,6 +83,7 @@ export class AddCustomerPageAction {
      * @param customerType The customer type to select.
      */
     public async fillCustomerType(customerType: string): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.customerTypeInput);
         await this.actions.typeText(this.locators.customerTypeInput, customerType);
         await this.commonPageAction.clickSpanByText(customerType);
     }
@@ -135,22 +136,34 @@ export class AddCustomerPageAction {
         laborRateType: string,
         salesRep: string
     ): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.addressLine1Input);
         await this.actions.typeText(this.locators.addressLine1Input, addressLine1);
+        await this.actions.waitForElementReady(this.locators.addressLine2Input);
         await this.actions.typeText(this.locators.addressLine2Input, addressLine2);
+        await this.actions.waitForElementReady(this.locators.cityInput);
         await this.actions.typeText(this.locators.cityInput, city);
+        await this.actions.waitForElementReady(this.locators.stateCodeInput);
         await this.actions.typeText(this.locators.stateCodeInput, state);
+        await this.actions.waitForElementReady(this.locators.zipInput);
         await this.actions.typeText(this.locators.zipInput, zip);
+        await this.actions.waitForElementReady(this.locators.zoneInput.nth(0));
         await this.actions.typeText(this.locators.zoneInput.nth(0), zone);
         await this.commonPageAction.clickSpanByText(zone);
+        await this.actions.waitForElementReady(this.locators.siteNoteTextarea);
         await this.actions.typeText(this.locators.siteNoteTextarea, siteText);
+        await this.actions.waitForElementReady(this.locators.leadSourceInput);
         await this.actions.typeText(this.locators.leadSourceInput, leadSource);
         await this.commonPageAction.clickSpanByText(leadSource);
+        await this.actions.waitForElementReady(this.locators.taxGroupInput);
         await this.actions.typeText(this.locators.taxGroupInput, taxGroup);
         await this.commonPageAction.clickSpanByText(taxGroup);
+        await this.actions.waitForElementReady(this.locators.markupInput);
         await this.actions.typeText(this.locators.markupInput, markup);
         await this.commonPageAction.clickSpanByText(markup);
+        await this.actions.waitForElementReady(this.locators.laborRateTypeInput);
         await this.actions.typeText(this.locators.laborRateTypeInput, laborRateType);
         await this.commonPageAction.clickSpanByText(laborRateType);
+        await this.actions.waitForElementReady(this.locators.salesRepInput);
         await this.actions.typeText(this.locators.salesRepInput, salesRep);
         await this.commonPageAction.clickSpanByText(salesRep);
     }
@@ -355,7 +368,7 @@ export class AddCustomerPageAction {
             firstName: this.locators.firstNameInput
         };
         await this.actions.typeText(fieldLocatorMap[fieldType], suggestedInput);
-        await this.actions.waitForElementVisible(this.locators.suggestedCustomers.first());
+        await this.actions.waitForElementReady(this.locators.suggestedCustomers.first());
         await this.actions.click(this.locators.suggestedCustomers.first());
         await this.commonPageAction.clickConfirmationYesButton();
         await this.actions.waitForPageLoad();

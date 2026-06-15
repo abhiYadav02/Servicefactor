@@ -156,17 +156,19 @@ export class CommonPageAction {
     const poll = async () => {
       while (active) {
         try {
-          const chatFrame = this.page.frames().find(f => {
-            try { return f.url().includes('salesiq') || f.url().includes('zoho'); } catch { return false; }
-          });
-          if (chatFrame) {
-            await chatFrame.evaluate(() => {
-              const btn = document.querySelector('[aria-label="Minimize live chat window"]');
-              if (btn instanceof HTMLElement && btn.offsetParent !== null) btn.click();
-            }).catch(() => {});
+          for (const frame of this.page.frames()) {
+            try {
+              const btn = frame.locator('[aria-label="Minimize live chat window"]');
+              if (await btn.isVisible({ timeout: 0 }).catch(() => false)) {
+                await btn.click({ timeout: 1000 }).catch(() => {});
+                break;
+              }
+            } catch {
+              // frame may be detached or cross-origin — skip
+            }
           }
         } catch {
-          console.warn('Error while minimizing chat widget, but ignoring to avoid test failure.');
+          // page may be closing — ignore
         }
         await new Promise<void>(resolve => setTimeout(resolve, 1000));
       }

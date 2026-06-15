@@ -30,7 +30,7 @@ export class ItemsListPageAction {
      */
     public async waitForItemsListPageLoad(): Promise<void> {
         await this.actions.waitForPageLoad();
-        await this.actions.waitForElementVisible(this.locators.pageTitle);
+        await this.actions.waitForElementReady(this.locators.pageTitle);
         await this.actions.expectUrlContains('items/list');
     }
 
@@ -100,7 +100,7 @@ export class ItemsListPageAction {
         await this.searchItemByName('');
         await this.searchItemByName(expectedItemName);
         const itemLocator = this.locators.itemNameLink;
-        await this.actions.waitForElementVisible(itemLocator);
+        await this.actions.waitForElementReady(itemLocator);
         const actualItemName = await this.actions.getText(itemLocator);
         await this.actions.expectToBe(actualItemName.trim(), expectedItemName);
     }

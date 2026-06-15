@@ -22,7 +22,7 @@ export class CustomerListPageLocators {
     constructor(page: Page) {
         this.customerRowByName = (customerName: string) => page.locator('a.customer-name').filter({ hasText: customerName });
         this.searchInput = locatorUtils.getLocator(page, 'input[placeholder="Search By Name, Address"]');
-        this.printButton2 = locatorUtils.getLocator(page, '//button[@label="Print"]');
+        this.printButton2 = locatorUtils.getLocator(page, '//button[@icon="pi pi-print"]');
         this.printButton1 = locatorUtils.getLocator(page, '//button[contains(@class,"btn medium-btn print-export") and contains(text(),"Print")]');
         this.exportButton = locatorUtils.getLocator(page, '//button[contains(@class,"btn medium-btn print-export") and contains(text(),"Export")]');
         this.listCustomerName = locatorUtils.getLocator(page, '//a[contains(@class,"customer-name")]//span');
