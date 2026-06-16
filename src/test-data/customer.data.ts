@@ -179,3 +179,24 @@ export function createEmployeeData(
     ...overrides,
   };
 }
+
+export interface EquipmentData {
+  modelName: string;
+  brand: string;
+  equipmentType: string;
+  URL: string;
+  description: string;
+}
+
+export function createEquipmentData(
+  overrides?: Partial<EquipmentData>
+): EquipmentData {
+  return {
+    modelName: FakerUtil.getItemName(),
+    brand: FakerUtil.getBrand(),
+    equipmentType: FakerUtil.getEquipmentType(),
+    URL: FakerUtil.getURL(),
+    description: FakerUtil.getDescription(),
+    ...overrides,
+  };
+}

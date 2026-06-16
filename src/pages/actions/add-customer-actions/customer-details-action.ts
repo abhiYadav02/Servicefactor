@@ -221,4 +221,13 @@ export class CustomerDetailsPageAction {
         await this.actions.waitForElementVisible(this.locators.cardContentDiv);
         await this.actions.expectElementVisible(this.locators.cardContentDiv);
     }
+
+    /**
+     * Clicks the "New Equipment" button on the customer details page to initiate the process of adding a new equipment record for the customer. This allows users to associate new equipment with the customer directly from their details page.
+     * The method waits for the "New Equipment" button to be clickable before performing the click action, ensuring that the page is ready for interaction.
+     */
+    public async clickOnAddEquipmentButton(): Promise<void> {
+        await this.actions.waitForElementClickable(this.locators.addEquipmentButton);
+        await this.actions.click(this.locators.addEquipmentButton);
+    }
 }

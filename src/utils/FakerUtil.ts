@@ -448,4 +448,13 @@ export class FakerUtil {
     public static getSkills(): string {
         return faker.person.jobType();
     }
+
+    public static getBrand(): string {
+        return faker.company.name();
+    }
+
+    /** Returns a random vehicle type (e.g. "SUV", "Truck") as equipment type. */
+    public static getEquipmentType(): string {
+        return faker.vehicle.type();
+    }
 }

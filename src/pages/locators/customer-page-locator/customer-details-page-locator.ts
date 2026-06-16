@@ -29,6 +29,7 @@ export class CustomerDetailsPageLocators {
     public readonly bankAccountHolderNameInput: Locator;
     public readonly bankAccountTypeSelect: Locator;
     public readonly bankInstantPaymentCheckbox: (checkBoxtext: string) => Locator;
+    public readonly addEquipmentButton: Locator;
 
     /**
      * Initializes locators for the Customer Details page.
@@ -59,5 +60,6 @@ export class CustomerDetailsPageLocators {
         this.bankAccountHolderNameInput = page.frameLocator('iframe[src*="payment-element"]').locator('//input[@name="fullName"]');
         this.bankAccountTypeSelect = page.frameLocator('iframe[src*="payment-element"]').locator('//select[@name="accountType"]');
         this.bankInstantPaymentCheckbox = (checkBoxtext: string) => page.frameLocator('iframe[src*="payment-element"]').locator(`//input[@id="${checkBoxtext}"]`);
+        this.addEquipmentButton = page.locator('//a[contains(text(),"New Equipment")]');
     }
 }

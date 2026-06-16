@@ -33,6 +33,7 @@ export class WorkOrderSettingsPageAction {
      * Navigates to the Problem Codes page by clicking on the Master menu and selecting Problem Code.
      */
     public async navigateToWorkOrderProblemCodes(): Promise<void> {
+        await this.actions.waitForElementReady(this.commonPageLocator.masterMenu('Problem Code'));
         await this.actions.click(this.commonPageLocator.masterMenu('Problem Code'));
         await this.waitForProblemCodesPage();
     }

@@ -36,6 +36,8 @@ import { AgreementTypesPageAction } from '../pages/actions/master-settings-actio
 import { EmployeesPageActions } from '../pages/actions/master-settings-actions/employee-page-action/employees-page-action';
 import { TechPayRatesTabActions } from '../pages/actions/master-settings-actions/employee-page-action/tech-pay-rates-page-actions';
 import { EmployeesSkillPageActions } from '../pages/actions/master-settings-actions/employee-page-action/employees-skill-page-action';
+import { EquipmentPageActions } from '../pages/actions/equipment-action-page/equipment-action-page';
+import { EquipmentModelAction } from '../pages/actions/master-settings-actions/equipment-page-action/equipment-model-action';
 
 type CoreFixtures = {
   config: ConfigUtil;
@@ -48,10 +50,15 @@ type CustomerFixtures = {
   addCustomerPage: AddCustomerPageAction;
   customerDetailsPage: CustomerDetailsPageAction;
   customerListPage: CustomerListPageAction;
+};
+
+type MasterSettingsFixtures = {
+  customerPage: CustomerPageAction;
+  equipmentModelPage: EquipmentModelAction;
+  employeesSkillPage: EmployeesSkillPageActions;
   masterSettingsPage: CustomerPageAction;
   employeesPage: EmployeesPageActions;
   payRatesTabAction: TechPayRatesTabActions;
-  employeesSkillPage: EmployeesSkillPageActions;
 };
 
 type WorkorderFixtures = {
@@ -62,6 +69,7 @@ type WorkorderFixtures = {
   timesheetPageAction: TimesheetPageActions;
   dispatchBoardPage: DispatchBoardPageActions;
   agreementTypesPageAction: AgreementTypesPageAction;
+  equipmentPageAction: EquipmentPageActions;
 };
 
 type AgreementFixtures = {
@@ -95,6 +103,7 @@ type MyFixtures =
   AgreementFixtures &
   QuoteFixtures &
   ItemFixtures &
+  MasterSettingsFixtures &
   AddAgreementPageAction;
 
 type PageActionConstructor<T> = new (page: any) => T;
@@ -138,10 +147,6 @@ export const test = base.extend<MyFixtures>({
   addCustomerPage: pageFixture(AddCustomerPageAction),
   customerDetailsPage: pageFixture(CustomerDetailsPageAction),
   customerListPage: pageFixture(CustomerListPageAction),
-  masterSettingsPage: pageFixture(CustomerPageAction),
-  employeesPage: pageFixture(EmployeesPageActions),
-  employeesSkillPage: pageFixture(EmployeesSkillPageActions),
-  payRatesTabAction: pageFixture(TechPayRatesTabActions),
   // ── Workorder fixtures ────────────────────────────────────
   workorderPage: pageFixture(WorkorderPageAction),
   workOrderPageSettings: pageFixture(WorkOrderSettingsPageAction),
@@ -150,7 +155,6 @@ export const test = base.extend<MyFixtures>({
   timesheetPageAction: pageFixture(TimesheetPageActions),
   dispatchBoardPage: pageFixture(DispatchBoardPageActions),
   quotePageAction: pageFixture(QuotePageAction),
-  agreementTypesPageAction: pageFixture(AgreementTypesPageAction),
 
   // ── Agreement fixtures ────────────────────────────────────
   addAgreementPageAction: pageFixture(AddAgreementPageAction),
@@ -168,6 +172,15 @@ export const test = base.extend<MyFixtures>({
   packageItemPageAction: pageFixture(PackageItemPageAction),
   utilityButtonsActions: pageFixture(UtilityButtonsActions),
   utilityUpdateAction: pageFixture(UpdateUtilityAction),
+
+  // ── Master Settings fixtures ─────────────────────────────────
+  equipmentModelPage: pageFixture(EquipmentModelAction),
+  agreementTypesPageAction: pageFixture(AgreementTypesPageAction),
+  equipmentPageAction: pageFixture(EquipmentPageActions),
+  masterSettingsPage: pageFixture(CustomerPageAction),
+  employeesPage: pageFixture(EmployeesPageActions),
+  employeesSkillPage: pageFixture(EmployeesSkillPageActions),
+  payRatesTabAction: pageFixture(TechPayRatesTabActions),
 
 });
 
